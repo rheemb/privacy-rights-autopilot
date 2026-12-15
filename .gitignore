@@ -1,0 +1,33 @@
+# Python
+api/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Local database / environment
+api/*.db
+api/*.db-wal
+api/*.db-shm
+api/.env
+.env
+.env.local
+.env.*.local
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+web/tsconfig.tsbuildinfo
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Source conversation export and superseded draft plan.
+# Kept locally; decide before pushing to a public repository.
+Im attending this buildathon with nexus fireworks..docx
+BUILDATHON-PLAN.md

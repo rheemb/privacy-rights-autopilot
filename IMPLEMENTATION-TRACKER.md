@@ -1,0 +1,92 @@
+# Implementation Tracker — Privacy Rights Autopilot
+
+**Target:** code complete + tested by **end of Sat Dec 19, 2026**.  
+**Submit:** **Sun Dec 20, 2026** (a full day before the hard deadline of Mon Dec 21, 07:59 UTC).  
+**Scope:** deadline-safe — Must + committed Should (DROP handoff, escalation templates, reply notes). Optional modules only if ahead.
+
+Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
+
+## Day 0 — Tue Dec 15 (today): foundation + visible mockups
+
+- [ ] Register for buildathon + `nexus login` + connect coding agent (user)
+- [ ] Complete today's Ultra-fast challenge: post at 17:00 UTC, submit by 23:00 UTC (user)
+- [x] Scaffold `web/` (Next.js 16 + Tailwind 4 + shadcn-style components)
+- [x] Scaffold `api/` (FastAPI + SQLite dev DB; Supabase SQL migration generated at `supabase/migrations/0001_init.sql`)
+- [x] Create `IMPLEMENTATION-TRACKER.md` and `docs/mockups.md`
+- [x] Registry ingest: current CSV (625 rows, 78 cols) + metrics → local DB
+- [x] Static mock-data screens: landing, result, registry, tracker
+- [x] Checkpoint: web build passes; all routes return 200; registry API live; screenshots in `docs/screenshots/`
+
+## Day 1 — Wed Dec 16: registry auditor + index + one-domain slice
+
+- [x] Audit worker (`httpx` async + `selectolax`/`LexborHTMLParser`): status, final URL, homepage check, language signals, email/domain match
+- [x] Run audit on all 625 brokers; store `registry_link_checks` — 1,250 checks, 374 rights live, 223 broken, 28 errors, 346 rights-language pages, 84s
+- [x] Publishing-health score + filters (score function + tests; filters in `/registry`)
+- [x] Wire `/registry` to live data; detail page; CSV export
+- [x] Lookup backend for one domain: crawlers + deterministic extraction + verification (Walmart, Zebra, registry broker, example.com tested)
+- [x] Wire `/lookup/[id]` to real backend data (live lookup, sample fallback when API unavailable)
+- [x] Tests: 10 passed (CSV parser, score, audit text extraction, lookup extraction, letters)
+- [x] **GATE:** one domain end-to-end + registry index working. ✅ Dec 15 (ahead of schedule)
+
+## Day 2 — Thu Dec 17: full lookup + LLM + SSE + failure
+
+- [~] Orchestrator with parallel agents + SSE stream — synchronous orchestrator done; SSE stream pending
+- [ ] Fireworks/PydanticAI extraction with deterministic fallback (use key if available) — deterministic fallback done
+- [x] Verbatim quote validation + confidence scoring (deterministic evidence quotes; LLM validation pending)
+- [~] Conflict handling, honest failure, saved dated result — honest failure + saved lookup done; conflict handling pending
+- [ ] Policy decoder only if ahead
+- [~] Tests: quote validation, failure/conflict, SSE — 10 unit tests pass; SSE test pending
+- [ ] **GATE: freeze scope. No new features after today.**
+
+## Day 3 — Fri Dec 18: letters + clocks + tracker + escalation + DROP
+
+- [ ] CCPA/GDPR letter templates + jurisdiction selector + placeholders + open-channel buttons
+- [ ] Deadline calculators: CCPA ack 10 business days, response 45 days (+45), opt-out 15 business days; GDPR one month (+2 months); breach 72h info
+- [ ] `/tracker`: mark sent, countdown chips, reply notes
+- [ ] Escalation templates: follow-up + CPPA/AG complaint draft
+- [ ] DROP handoff card/link
+- [ ] Tests: all deadline clocks, letter generation
+- [ ] Create draft submission on HackerSquad if open
+
+## Day 4 — Sat Dec 19: deploy + testing + polish + optional
+
+- [ ] Deploy (Vercel + FastAPI host; or local demo fallback if blocked)
+- [ ] Smoke tests: 8–10 real domains (buried route, no-route, registry broker, small company, PDF policy, JS page)
+- [ ] 20-broker audit spot check
+- [ ] UI walkthrough: lookup → result → letter → tracker → PDF export → registry filters → mobile
+- [ ] Optional only if green: proof capture, policy decoder, local vault
+- [ ] Fix blockers; **CODE FREEZE EOD**
+- [ ] **GATE:** all Must tests pass; if not, stop coding and record video
+
+## Day 5 — Sun Dec 20: submission + buffer
+
+- [ ] Record 90-second demo video (problem, walkthrough, real run, favorite Nexus feature)
+- [ ] README + methodology page
+- [ ] Private redacted Nexus dashboard proof
+- [ ] Disclose prior docx exploration, starter-kit mention, AI assistance
+- [ ] Submit on HackerSquad; verify links live
+- [ ] **SUBMIT BY EOD DEC 20** (hard deadline Mon Dec 21, 07:59 UTC)
+
+## Cut order if behind
+
+proof capture → policy decoder → local vault → reply notes → escalation. Never cut Must. DROP stays (~1 h).
+
+## Progress log
+
+- **Dec 15:** Completed Day 0 + Day 1 ahead of schedule, plus part of Day 2:
+  - 625 brokers ingested; full audit of 1,250 URLs completed in 84s (374 live, 223 broken, 28 errors, 346 rights-language pages).
+  - Live registry index + broker detail + CSV export wired to API.
+  - Live one-domain lookup pipeline (crawl → extract → verify → letter → registry match) wired to `/lookup/[id]`.
+  - Smoke-tested: walmart.com (know email + opt-out toggle), zebra.com (know email + opt-out toggle), registry broker, example.com (honest unverified).
+  - 10 unit tests passing; web production build passing; screenshots in `docs/screenshots/`.
+  - Supabase-ready SQL generated at `supabase/migrations/0001_init.sql`.
+  - Remaining for Day 2: SSE streaming, optional Fireworks/PydanticAI extraction, conflict handling.
+
+## Definition of done
+
+- [ ] 625 brokers ingested; audit <5% hard errors; index filters/export work
+- [ ] 8/10 domains verified route or honest "not found"; zero fabricated contacts
+- [ ] Registry match + DROP flag correct
+- [ ] CA/EU letters and all clocks tested
+- [ ] Tracker + escalation + reply notes work
+- [ ] Deployed; video + submission + Nexus proof complete
