@@ -14,7 +14,7 @@ from selectolax.lexbor import LexborHTMLParser
 
 USER_AGENT = "PrivacyRightsAutopilot/0.1 (research crawler; respectful)"
 MAX_BYTES = 1_500_000
-TIMEOUT_SECONDS = 10.0
+TIMEOUT_SECONDS = 5.0
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 
@@ -333,10 +333,29 @@ async def _stream_once(client: httpx.AsyncClient, url: str) -> dict[str, Any]:
 
 async def fetch_raw(client: httpx.AsyncClient, url: str, semaphore: asyncio.Semaphore) -> dict[str, Any]:
     async with semaphore:
-        result = await _stream_once(client, url)
-        if result["error"] and url.startswith("https://"):
-            fallback = await _stream_once(client, "http://" + url[len("https://") :])
-            if not fallback["error"]:
+        try:
+            result = await asyncio.wait_for(_stream_once(client, url), timeout=TIMEOUT_SECONDS)
+        except asyncio.TimeoutError:
+            result = {
+                "http_status": None,
+                "final_url": None,
+                "content_type": "",
+                "charset": None,
+                "body": b"",
+                "error": f"TimeoutError: total request timeout ({TIMEOUT_SECONDS}s)",
+                "elapsed_ms": int(TIMEOUT_SECONDS * 1000),
+            }
+        error_lower = (result.get("error") or "").lower()
+        is_timeout = "timeout" in error_lower or "timed out" in error_lower
+        # Plain HTTP fallback only for quick transport/TLS failures, not slow timeouts.
+        if result["error"] and url.startswith("https://") and not is_timeout:
+            try:
+                fallback = await asyncio.wait_for(
+                    _stream_once(client, "http://" + url[len("https://") :]), timeout=TIMEOUT_SECONDS
+                )
+            except asyncio.TimeoutError:
+                fallback = None
+            if fallback and not fallback["error"]:
                 return fallback
         return result
 
@@ -373,39 +392,55 @@ async def fetch_sitemap_candidates(client: httpx.AsyncClient, base: str, semapho
     return candidates[:6], f"{len(locs)} URLs, {len(candidates)} privacy matches"
 
 
-async def discover_pages(client: httpx.AsyncClient, domain: str, *, max_pages: int = 6, concurrency: int = 5) -> dict[str, Any]:
+async def discover_pages(client: httpx.AsyncClient, domain: str, *, max_pages: int = 6, concurrency: int = 7) -> dict[str, Any]:
     base = base_url_for(domain)
     base_host = host_key(base)
     semaphore = asyncio.Semaphore(max(1, concurrency))
 
     home = await fetch_page(client, base, semaphore)
-    sitemap_candidates, sitemap_detail = await fetch_sitemap_candidates(client, base, semaphore)
+    if home.error:
+        sitemap_candidates, sitemap_detail = [], "skipped (homepage failed)"
+    else:
+        try:
+            sitemap_candidates, sitemap_detail = await asyncio.wait_for(
+                fetch_sitemap_candidates(client, base, semaphore), timeout=3.0
+            )
+        except asyncio.TimeoutError:
+            sitemap_candidates, sitemap_detail = [], "sitemap timed out"
 
     candidate_urls: list[str] = []
     seen = {home.final_url.rstrip("/"), base.rstrip("/")}
-    for link in home.links:
-        url = link.url.rstrip("/")
-        if url in seen:
-            continue
-        seen.add(url)
-        candidate_urls.append(link.url)
-        if len(candidate_urls) >= max_pages:
-            break
-    for path in COMMON_PATHS:
-        url = base.rstrip("/") + path
-        if url.rstrip("/") in seen:
-            continue
-        if len(candidate_urls) >= max_pages + 2:
-            break
-        seen.add(url.rstrip("/"))
-        candidate_urls.append(url)
-    for url in sitemap_candidates:
-        if url.rstrip("/") in seen:
-            continue
-        if len(candidate_urls) >= max_pages + 4:
-            break
-        seen.add(url.rstrip("/"))
-        candidate_urls.append(url)
+    if home.error:
+        # Homepage failed: try a few common privacy paths in one wave.
+        for path in COMMON_PATHS[:3]:
+            url = base.rstrip("/") + path
+            seen.add(url.rstrip("/"))
+            candidate_urls.append(url)
+    else:
+        candidate_limit = max_pages + 1
+        for link in home.links:
+            url = link.url.rstrip("/")
+            if url in seen:
+                continue
+            seen.add(url)
+            candidate_urls.append(link.url)
+            if len(candidate_urls) >= candidate_limit:
+                break
+        for path in COMMON_PATHS:
+            url = base.rstrip("/") + path
+            if url.rstrip("/") in seen:
+                continue
+            if len(candidate_urls) >= candidate_limit:
+                break
+            seen.add(url.rstrip("/"))
+            candidate_urls.append(url)
+        for url in sitemap_candidates:
+            if url.rstrip("/") in seen:
+                continue
+            if len(candidate_urls) >= candidate_limit:
+                break
+            seen.add(url.rstrip("/"))
+            candidate_urls.append(url)
 
     fetched = await asyncio.gather(*[fetch_page(client, url, semaphore) for url in candidate_urls]) if candidate_urls else []
     pages: list[Page] = [home]

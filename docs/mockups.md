@@ -114,4 +114,5 @@ Mark sent → deadlines/ccpa.py | gdpr.py → requests rows
 - Day 2 complete: SSE streaming (`/api/lookup/stream`), Fireworks Nexus `auto` LLM extraction with quote/source validation, conflict state, and saved dated-result fallback are wired into the live lookup UI.
 - Day 3 complete: deadline calculator, live tracker API/UI, “Mark as sent”, reply notes, escalation drafts, DROP handoff card, and real PDF export (`/api/lookup/{id}/export.pdf`).
 - Sample PDF report: [sample-lookup-report.pdf](sample-lookup-report.pdf).
-- Next (Day 4): deploy, 8–10 domain smoke tests, optional modules only if ahead, polish; Day 5 video + submission.
+- Day 4 complete: 10-domain smoke tests (`docs/smoke-test-results.md`), audit consistency check (`docs/audit-spot-check.md`), 16/16 HTTP walkthrough (`docs/walkthrough-check.md`), deployment configs (`docs/deployment.md`), and local-only identifier vault. Code frozen.
+- Next (Day 5): demo video, methodology, Nexus proof, HackerSquad submission.

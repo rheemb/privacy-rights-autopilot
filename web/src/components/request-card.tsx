@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyButton } from "@/components/copy-button";
+import { LocalVaultLetter } from "@/components/local-vault";
 import { MarkSentButton } from "@/components/mark-sent-button";
 import type { RequestResult } from "@/lib/mock-data";
 
@@ -158,12 +159,7 @@ export function RequestCard({
                   <FileText className="h-4 w-4 text-blue-700" /> Copy-ready request letter
                   <span className="ml-auto text-xs text-slate-400 group-open:hidden">Show</span>
                 </summary>
-                <pre className="mt-3 whitespace-pre-wrap rounded-md bg-slate-50 p-3 font-mono text-xs leading-5 text-slate-700">
-                  {request.letter}
-                </pre>
-                <div className="mt-2">
-                  <CopyButton value={request.letter} label="Copy letter" />
-                </div>
+                <LocalVaultLetter letter={request.letter} />
               </details>
             )}
 

@@ -157,12 +157,12 @@ async def run_lookup(
         "Accept": "text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
     }
-    timeout = httpx.Timeout(TIMEOUT_SECONDS, connect=5.0)
+    timeout = httpx.Timeout(TIMEOUT_SECONDS, connect=3.0)
     limits = httpx.Limits(max_connections=10, max_keepalive_connections=10)
 
     async with httpx.AsyncClient(headers=headers, timeout=timeout, follow_redirects=True, limits=limits) as client:
         crawl_started = time.perf_counter()
-        discovery = await discover_pages(client, normalized, max_pages=6, concurrency=5)
+        discovery = await discover_pages(client, normalized, max_pages=6, concurrency=7)
         crawl_ms = int((time.perf_counter() - crawl_started) * 1000)
         home = discovery["home"]
         pages = discovery["pages"]
@@ -195,25 +195,29 @@ async def run_lookup(
         )
 
         if settings.fireworks_api_key:
-            llm_started = time.perf_counter()
-            try:
-                candidates = await llm_extract_candidates(pages, selected)
-                requests = merge_llm_candidates(
-                    requests, candidates, pages, selected, jurisdiction, normalized, checked_at
-                )
-                merged_count = sum(1 for r in requests if r.get("llmAssisted"))
-                await emit(
-                    "LLM extract",
-                    f"{len(candidates)} candidate(s), {merged_count} merged",
-                    int((time.perf_counter() - llm_started) * 1000),
-                )
-            except Exception:
-                await emit(
-                    "LLM extract",
-                    "unavailable — deterministic fallback kept",
-                    int((time.perf_counter() - llm_started) * 1000),
-                    status="failed",
-                )
+            unverified_types = [r["type"] for r in requests if r.get("status") != "verified"]
+            if unverified_types:
+                llm_started = time.perf_counter()
+                try:
+                    candidates = await llm_extract_candidates(pages, unverified_types)
+                    requests = merge_llm_candidates(
+                        requests, candidates, pages, selected, jurisdiction, normalized, checked_at
+                    )
+                    merged_count = sum(1 for r in requests if r.get("llmAssisted"))
+                    await emit(
+                        "LLM extract",
+                        f"{len(candidates)} candidate(s), {merged_count} merged",
+                        int((time.perf_counter() - llm_started) * 1000),
+                    )
+                except Exception:
+                    await emit(
+                        "LLM extract",
+                        "unavailable — deterministic fallback kept",
+                        int((time.perf_counter() - llm_started) * 1000),
+                        status="failed",
+                    )
+            else:
+                await emit("LLM extract", "not needed (all requested routes verified)")
 
         requests = apply_conflicts(requests, pages, registry, checked_at)
         conflict_count = sum(1 for r in requests if r.get("status") == "conflict")

@@ -51,13 +51,13 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ## Day 4 — Sat Dec 19: deploy + testing + polish + optional
 
-- [ ] Deploy (Vercel + FastAPI host; or local demo fallback if blocked)
-- [ ] Smoke tests: 8–10 real domains (buried route, no-route, registry broker, small company, PDF policy, JS page)
-- [ ] 20-broker audit spot check
-- [ ] UI walkthrough: lookup → result → letter → tracker → PDF export → registry filters → mobile
-- [ ] Optional only if green: proof capture, policy decoder, local vault
-- [ ] Fix blockers; **CODE FREEZE EOD**
-- [ ] **GATE:** all Must tests pass; if not, stop coding and record video
+- [x] Deploy configs prepared (`api/Dockerfile`, `render.yaml`, `web/.env.example`, `docs/deployment.md`); local demo active; hosted deploy deferred to user
+- [x] Smoke tests: 10 real domains — `docs/smoke-test-results.md` (walmart, zebra, adobe, nytimes, example, grassrootsanalytics, target, bestbuy, spotify, stripe)
+- [x] 20-broker audit spot check + full consistency validation — `docs/audit-spot-check.md` (625 brokers, 1,250 checks, 0 missing, 0 score mismatches)
+- [x] UI walkthrough (HTTP-level; browser tool unavailable) — `docs/walkthrough-check.md` 16/16 checks
+- [x] Optional only if green: local vault implemented (`web/src/components/local-vault.tsx`); proof capture + policy decoder deferred
+- [x] Fix blockers; **CODE FREEZE EOD** — bestbuy 89s → 10.5s; `press@` false positive fixed; 27 tests pass; web build passes
+- [x] **GATE:** all Must tests pass; ready for Day 5 video + submission
 
 ## Day 5 — Sun Dec 20: submission + buffer
 
@@ -95,12 +95,21 @@ proof capture → policy decoder → local vault → reply notes → escalation.
   - Lookup UI: “Mark as sent” on verified routes; DROP handoff card; real PDF export button (ReportLab).
   - Tracker UI rewritten to live API with notes save, mark replied, escalation draft preview + copy.
   - 25 unit tests passing; web build passing; API + proxy verified for requests, escalation, PDF.
+- **Dec 17 (UTC) / Day 4:** Completed Day 4:
+  - Deployment configs: `api/Dockerfile`, `api/.dockerignore`, `render.yaml`, `web/.env.example`, `docs/deployment.md`, configurable CORS, `asyncpg` added for Postgres/Supabase.
+  - Smoke tests on 10 real domains: 36.9s total; walmart/zebra/target/stripe fully verified; adobe/nytimes/grassrootsanalytics opt-out verified; example/bestbuy/spotify honest unverified. `docs/smoke-test-results.md`.
+  - Performance fix: bestbuy.com 89.3s → 10.5s (5s total fetch cap, sitemap 3s, skip LLM when all routes verified, candidate cap).
+  - Accuracy fix: privacy mailbox substring rule (`globalprivacy@` allowed; `press@` rejected). 27 tests pass.
+  - Audit consistency: 625 brokers, 1,250 checks, 0 missing, 0 health-score mismatches; 20-broker sample in `docs/audit-spot-check.md`.
+  - HTTP-level walkthrough: 16/16 checks (`docs/walkthrough-check.md`); browser tool unavailable this session.
+  - Optional local-only identifier vault implemented (browser localStorage fills letter placeholders client-side). Proof capture + policy decoder deferred.
+  - **Code freeze.**
 
 ## Definition of done
 
-- [ ] 625 brokers ingested; audit <5% hard errors; index filters/export work
-- [ ] 8/10 domains verified route or honest "not found"; zero fabricated contacts
-- [ ] Registry match + DROP flag correct
-- [ ] CA/EU letters and all clocks tested
-- [ ] Tracker + escalation + reply notes work
-- [ ] Deployed; video + submission + Nexus proof complete
+- [x] 625 brokers ingested; audit <5% hard errors (28/625 = 4.5%); index filters/export work
+- [x] 8/10 domains verified route or honest "not found"; zero fabricated contacts
+- [x] Registry match + DROP flag correct
+- [x] CA/EU letters and all clocks tested
+- [x] Tracker + escalation + reply notes work
+- [ ] Deployed; video + submission + Nexus proof complete (hosted deploy deferred to user; Day 5 video + submission)

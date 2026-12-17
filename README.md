@@ -68,9 +68,9 @@ Open `http://localhost:3000`.
 - 25 unit tests passing (ingest, score, audit, lookup, letters, conflict, saved merge, LLM validation, deadlines, requests, escalation, PDF).
 - Web production build passes.
 
-**Next (Day 4)**
-- Deploy, 8–10 domain smoke tests, optional modules (proof capture / policy decoder / local vault) only if green, polish.
-- Day 5: demo video, methodology, Nexus proof, submission.
+- **Day 4 complete:** 10-domain smoke test (`docs/smoke-test-results.md`), 20-broker audit consistency check (`docs/audit-spot-check.md`), 16/16 HTTP walkthrough (`docs/walkthrough-check.md`), deployment configs (`api/Dockerfile`, `render.yaml`, `docs/deployment.md`), and optional local-only identifier vault (`web/src/components/local-vault.tsx`).
+- 27 unit tests passing; web production build passes. **Code frozen.**
+- **Next (Day 5):** demo video, methodology, Nexus dashboard proof, HackerSquad submission. Hosted deploy deferred to user.
 
 ## API endpoints
 

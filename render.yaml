@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: privacy-rights-autopilot-api
+    runtime: python
+    plan: free
+    rootDir: api
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: FIREWORKS_API_KEY
+        sync: false
+      - key: FIREWORKS_BASE_URL
+        value: https://api.fireworks.ai/inference/v1
+      - key: FIREWORKS_MODEL_EXTRACT
+        value: auto
+      - key: FIREWORKS_MODEL_DRAFT
+        value: auto
+      - key: CORS_ORIGINS
+        sync: false

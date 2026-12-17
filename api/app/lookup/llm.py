@@ -106,7 +106,7 @@ async def llm_extract_candidates(pages: list[Page], request_types: list[str]) ->
         "Content-Type": "application/json",
     }
     try:
-        async with httpx.AsyncClient(timeout=25.0) as client:
+        async with httpx.AsyncClient(timeout=15.0) as client:
             response = await client.post(
                 f"{settings.fireworks_base_url.rstrip('/')}/chat/completions",
                 headers=headers,
@@ -131,7 +131,8 @@ async def llm_extract_candidates(pages: list[Page], request_types: list[str]) ->
 
 def _privacy_mailbox(email: str) -> bool:
     local = email.split("@", 1)[0].lower()
-    return local.startswith(("privacy", "dpo", "legal", "dsar", "dataprotection", "data-protection", "ccpa", "cpra"))
+    tokens = ("privacy", "dpo", "legal", "dsar", "dataprotection", "data-protection", "ccpa", "cpra")
+    return any(token in local for token in tokens)
 
 
 def _find_page_and_quote(pages: list[Page], quote: str) -> tuple[Optional[Page], Optional[str]]:

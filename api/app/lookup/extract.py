@@ -117,6 +117,12 @@ def find_sentence(text: str, terms: list[str]) -> Optional[str]:
     return text[start:end].strip()[:420]
 
 
+def _privacy_mailbox(email: str) -> bool:
+    local = email.split("@", 1)[0].lower()
+    tokens = ("privacy", "dpo", "legal", "dsar", "dataprotection", "data-protection", "ccpa", "cpra")
+    return any(token in local for token in tokens)
+
+
 def _page_source_type(page: Page) -> str:
     url_title = f"{page.url} {page.title}".lower()
     if "privacy" in url_title:
@@ -266,8 +272,10 @@ def extract_requests(
             steps: Optional[list[str]] = None
             confidence = "high"
 
+            email_is_privacy = bool(email) and (_privacy_mailbox(email) or email.lower() in explicit_quote.lower())
+
             if request_type == "know":
-                if email:
+                if email and email_is_privacy:
                     route_type, route_value = "email", email
                     if email_page and email_page.url != explicit_page.url:
                         confidence = "medium"
@@ -280,7 +288,7 @@ def extract_requests(
                     form_page, form_url, form_label = form_info
                     route_type, route_value, route_label = "web_form", form_url, form_label
                     confidence = "high" if form_page.url == explicit_page.url else "medium"
-                elif email:
+                elif email and email_is_privacy:
                     route_type, route_value = "email", email
                     if email_page and email_page.url != explicit_page.url:
                         confidence = "medium"
@@ -320,9 +328,7 @@ def extract_requests(
         # Require a privacy-oriented mailbox (privacy@, dpo@, legal@, …) so we
         # do not recommend a press@ or unrelated inbox for a privacy request.
         generic_page, generic_quote = find_explicit(pages, GENERIC_PRIVACY_TERMS)
-        privacy_mailbox = bool(email) and email.split("@", 1)[0].lower().startswith(
-            ("privacy", "dpo", "legal", "dsar", "dataprotection", "data-protection", "ccpa", "cpra")
-        )
+        privacy_mailbox = bool(email) and _privacy_mailbox(email)
         if generic_page and generic_quote:
             if request_type == "know" and email and privacy_mailbox:
                 results.append(

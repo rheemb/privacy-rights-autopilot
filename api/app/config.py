@@ -23,6 +23,7 @@ class Settings(BaseSettings):
 
     registry_csv_url: str = "https://cppa.ca.gov/data_broker_registry/registry.csv"
     registry_year: int = 2026
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

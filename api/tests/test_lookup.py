@@ -66,6 +66,37 @@ def test_letter_templates():
     assert "Article 17" in eu
 
 
+def test_explicit_know_term_does_not_recommend_unrelated_mailbox():
+    page = Page(
+        url="https://acme.com/privacy",
+        final_url="https://acme.com/privacy",
+        status=200,
+        content_type="text/html",
+        title="Privacy Policy",
+        text="You have the right to know what personal information we collect. For media inquiries, contact press@acme.com.",
+        links=[],
+        emails=["press@acme.com"],
+    )
+    results = extract_requests([page], "acme.com", ["know"], "CA", "Dec 16, 2026")
+    assert results[0]["status"] == "unverified"
+
+
+def test_privacy_mailbox_allows_globalprivacy_prefix():
+    page = Page(
+        url="https://walmart.com/privacy",
+        final_url="https://walmart.com/privacy",
+        status=200,
+        content_type="text/html",
+        title="Privacy Policy",
+        text="You have the right to know what personal information we collect. Contact globalprivacy@wal-mart.com.",
+        links=[],
+        emails=["globalprivacy@wal-mart.com"],
+    )
+    results = extract_requests([page], "walmart.com", ["know"], "CA", "Dec 16, 2026")
+    assert results[0]["status"] == "verified"
+    assert results[0]["routeValue"] == "globalprivacy@wal-mart.com"
+
+
 def test_conflict_between_company_statement_and_registry_sale():
     page = Page(
         url="https://acme.com/privacy",
