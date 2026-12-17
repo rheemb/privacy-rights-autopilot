@@ -7,6 +7,7 @@ import {
   ArrowRight,
   CheckCircle2,
   CircleAlert,
+  Download,
   ExternalLink,
   Globe2,
   Loader2,
@@ -16,6 +17,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DropHandoff } from "@/components/drop-handoff";
 import { HealthMeter } from "@/components/health-meter";
 import { PrintButton } from "@/components/print-button";
 import { RequestCard } from "@/components/request-card";
@@ -239,7 +241,19 @@ export function LookupLive({ domain, requests, jurisdiction }: LookupLiveProps) 
           <Button variant="outline" size="sm" asChild>
             <Link href="/">Re-run</Link>
           </Button>
-          <PrintButton />
+          {data && displayData.id !== "demo" ? (
+            <Button variant="outline" size="sm" asChild>
+              <a
+                href={`/api/lookup/${encodeURIComponent(displayData.id)}/export.pdf`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Download className="h-4 w-4" /> Export PDF
+              </a>
+            </Button>
+          ) : (
+            <PrintButton />
+          )}
         </div>
       </div>
 
@@ -316,7 +330,13 @@ export function LookupLive({ domain, requests, jurisdiction }: LookupLiveProps) 
             ) : (
               <div className="mt-4 grid gap-4 lg:grid-cols-2">
                 {displayData.requests.map((request) => (
-                  <RequestCard key={request.type} request={request} />
+                  <RequestCard
+                    key={request.type}
+                    request={request}
+                    lookupId={displayData.id === "demo" ? undefined : displayData.id}
+                    company={displayData.domain}
+                    jurisdiction={displayData.jurisdiction}
+                  />
                 ))}
               </div>
             )}
@@ -436,6 +456,10 @@ export function LookupLive({ domain, requests, jurisdiction }: LookupLiveProps) 
               </CardContent>
             </Card>
           </section>
+
+          <div className="mt-4">
+            <DropHandoff registered={registry.registered} brokerName={registry.name} />
+          </div>
         </>
       )}
 

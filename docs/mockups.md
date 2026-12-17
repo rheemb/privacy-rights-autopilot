@@ -112,4 +112,6 @@ Mark sent → deadlines/ccpa.py | gdpr.py → requests rows
 - Registry index and broker detail are wired to the live API via a Next.js `/api/*` rewrite.
 - `/lookup/[id]` now calls `POST /api/lookup` live and falls back to sample data only if the API is unreachable.
 - Day 2 complete: SSE streaming (`/api/lookup/stream`), Fireworks Nexus `auto` LLM extraction with quote/source validation, conflict state, and saved dated-result fallback are wired into the live lookup UI.
-- Next (Day 3, pending confirmation): deadline backend + tracker wiring, escalation/reply-notes backend, DROP handoff, PDF export.
+- Day 3 complete: deadline calculator, live tracker API/UI, “Mark as sent”, reply notes, escalation drafts, DROP handoff card, and real PDF export (`/api/lookup/{id}/export.pdf`).
+- Sample PDF report: [sample-lookup-report.pdf](sample-lookup-report.pdf).
+- Next (Day 4): deploy, 8–10 domain smoke tests, optional modules only if ahead, polish; Day 5 video + submission.

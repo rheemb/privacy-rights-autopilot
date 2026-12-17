@@ -62,12 +62,15 @@ Open `http://localhost:3000`.
 - **Conflict handling**: company negative sale/share statement vs registry sold-to filing → “Sources disagree” state, official privacy page only, no draft.
 - **Saved dated-result fallback**: unverified live requests fall back per-request to the last verified saved result, labeled “Last checked [date]”.
 - `/lookup/[id]` wired to live API; `/registry` and `/registry/[broker_id]` wired to live API.
-- 13 unit tests passing (ingest, score, audit text extraction, lookup extraction, letters, conflict, saved merge, LLM quote validation).
+- **Deadline calculator**: CCPA/CPRA ack 10 business days, response 45 days (max 90 with extension), opt-out 15 business days; GDPR 1 month (max 3 with extension); US federal holidays excluded.
+- **Tracker**: live requests API (`POST/GET/PATCH /api/requests`, reply, escalation); “Mark as sent” on verified lookup routes; countdown chips, overdue detection, reply notes, mark replied, escalation draft (CPPA/AG or supervisory authority).
+- **DROP handoff card** on lookup result; **real PDF export** via `/api/lookup/{id}/export.pdf` (ReportLab).
+- 25 unit tests passing (ingest, score, audit, lookup, letters, conflict, saved merge, LLM validation, deadlines, requests, escalation, PDF).
 - Web production build passes.
 
-**Next (Day 3, pending user confirmation)**
-- Deadline calculator backend + tracker wiring; escalation/reply-notes backend; DROP handoff card; PDF export.
-- Deploy, 8–10 domain smoke tests, demo video, Nexus proof, submission.
+**Next (Day 4)**
+- Deploy, 8–10 domain smoke tests, optional modules (proof capture / policy decoder / local vault) only if green, polish.
+- Day 5: demo video, methodology, Nexus proof, submission.
 
 ## API endpoints
 
@@ -76,6 +79,12 @@ Open `http://localhost:3000`.
 - `GET /api/lookup/stream?domain=...&requests=know,optout&jurisdiction=CA` — SSE agent + result events
 - `GET /api/lookup/saved?domain=...` — last saved result for a domain
 - `GET /api/lookup/{id}`
+- `GET /api/lookup/{id}/export.pdf` — PDF report
+- `POST /api/requests` — mark a request as sent and compute deadlines
+- `GET /api/requests` — list tracked requests with clocks/overdue flags
+- `PATCH /api/requests/{id}` — update reply notes/status
+- `POST /api/requests/{id}/reply` — mark replied with notes
+- `GET /api/requests/{id}/escalation` — follow-up + regulator complaint draft
 - `GET /api/registry/summary`
 - `GET /api/registry?q=&status=&category=&sold_to=&limit=&offset=`
 - `GET /api/registry/{broker_id}`

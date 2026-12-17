@@ -40,13 +40,14 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ## Day 3 — Fri Dec 18: letters + clocks + tracker + escalation + DROP
 
-- [ ] CCPA/GDPR letter templates + jurisdiction selector + placeholders + open-channel buttons
-- [ ] Deadline calculators: CCPA ack 10 business days, response 45 days (+45), opt-out 15 business days; GDPR one month (+2 months); breach 72h info
-- [ ] `/tracker`: mark sent, countdown chips, reply notes
-- [ ] Escalation templates: follow-up + CPPA/AG complaint draft
-- [ ] DROP handoff card/link
-- [ ] Tests: all deadline clocks, letter generation
-- [ ] Create draft submission on HackerSquad if open
+- [x] CCPA/GDPR letter templates + jurisdiction selector + placeholders + open-channel buttons
+- [x] Deadline calculators: CCPA ack 10 business days, response 45 days (+90 max with extension), opt-out 15 business days; GDPR one month (+3 months max); breach 72h info — business days exclude weekends and US federal holidays
+- [x] `/tracker`: mark sent (from verified lookup route), countdown chips, save reply notes, mark replied, overdue detection
+- [x] Escalation templates: follow-up + CPPA/AG complaint draft (EU: supervisory authority complaint)
+- [x] DROP handoff card on lookup result (registered vs non-registered + what DROP does not cover)
+- [x] Real PDF export via `/api/lookup/{id}/export.pdf` (ReportLab)
+- [x] Tests: 25 passed (deadline clocks, requests, escalation, PDF header, lookup, audit, registry)
+- [ ] Create draft submission on HackerSquad if open (Day 5)
 
 ## Day 4 — Sat Dec 19: deploy + testing + polish + optional
 
@@ -88,6 +89,12 @@ proof capture → policy decoder → local vault → reply notes → escalation.
   - Saved dated-result fallback: unverified live requests fall back per-request to the last verified saved result, labeled “Last checked [date]”.
   - UI updated for saved, conflict, LLM-assisted states; 13 unit tests passing; web build passing.
   - **Awaiting user confirmation to start Day 3.**
+- **Dec 16:** Completed Day 3:
+  - Deadline calculator (`api/app/deadlines/calculator.py`): CCPA/CPRA know/delete/correct ack 10 business days, response 45 days, max 90 days with extension; opt-out 15 business days; GDPR 1 month / 3 months max; US federal holidays excluded; breach 72h info.
+  - Requests API: `POST /api/requests`, `GET /api/requests`, `PATCH /api/requests/{id}`, `POST /api/requests/{id}/reply`, `GET /api/requests/{id}/escalation`; live countdown clocks, overdue flags, reply notes.
+  - Lookup UI: “Mark as sent” on verified routes; DROP handoff card; real PDF export button (ReportLab).
+  - Tracker UI rewritten to live API with notes save, mark replied, escalation draft preview + copy.
+  - 25 unit tests passing; web build passing; API + proxy verified for requests, escalation, PDF.
 
 ## Definition of done
 

@@ -16,3 +16,4 @@ email-validator
 tldextract
 orjson
 pymupdf
+reportlab

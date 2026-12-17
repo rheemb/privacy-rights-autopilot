@@ -21,9 +21,9 @@ CREATE TABLE fallback_usage (
 	units INTEGER NOT NULL, 
 	PRIMARY KEY (id)
 );
-CREATE INDEX ix_fallback_usage_provider ON fallback_usage (provider);
-CREATE INDEX ix_fallback_usage_day ON fallback_usage (day);
 CREATE INDEX ix_fallback_usage_month ON fallback_usage (month);
+CREATE INDEX ix_fallback_usage_day ON fallback_usage (day);
+CREATE INDEX ix_fallback_usage_provider ON fallback_usage (provider);
 
 CREATE TABLE lookups (
 	id VARCHAR(36) NOT NULL, 
@@ -84,9 +84,9 @@ CREATE TABLE registry_brokers (
 	CONSTRAINT uq_registry_broker_year UNIQUE (broker_id, year)
 );
 CREATE INDEX ix_registry_brokers_year ON registry_brokers (year);
+CREATE INDEX ix_registry_brokers_website_domain ON registry_brokers (website_domain);
 CREATE INDEX ix_registry_brokers_broker_id ON registry_brokers (broker_id);
 CREATE INDEX ix_registry_brokers_rights_domain ON registry_brokers (rights_domain);
-CREATE INDEX ix_registry_brokers_website_domain ON registry_brokers (website_domain);
 
 CREATE TABLE registry_link_checks (
 	id SERIAL NOT NULL, 
@@ -106,8 +106,8 @@ CREATE TABLE registry_link_checks (
 	error TEXT, 
 	PRIMARY KEY (id)
 );
-CREATE INDEX ix_registry_link_checks_broker_id ON registry_link_checks (broker_id);
 CREATE INDEX ix_registry_link_checks_year ON registry_link_checks (year);
+CREATE INDEX ix_registry_link_checks_broker_id ON registry_link_checks (broker_id);
 
 CREATE TABLE registry_metrics (
 	id SERIAL NOT NULL, 
@@ -141,6 +141,7 @@ CREATE TABLE requests (
 	ack_due_at TIMESTAMP WITH TIME ZONE, 
 	response_due_at TIMESTAMP WITH TIME ZONE, 
 	optout_due_at TIMESTAMP WITH TIME ZONE, 
+	extension_due_at TIMESTAMP WITH TIME ZONE, 
 	status VARCHAR(32) NOT NULL, 
 	notes TEXT, 
 	PRIMARY KEY (id)

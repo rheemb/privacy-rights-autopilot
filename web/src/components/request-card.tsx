@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyButton } from "@/components/copy-button";
+import { MarkSentButton } from "@/components/mark-sent-button";
 import type { RequestResult } from "@/lib/mock-data";
 
 const ROUTE_LABEL: Record<RequestResult["routeType"], string> = {
@@ -47,7 +48,17 @@ function EvidenceBlock({ request }: { request: RequestResult }) {
   );
 }
 
-export function RequestCard({ request }: { request: RequestResult }) {
+export function RequestCard({
+  request,
+  lookupId,
+  company,
+  jurisdiction,
+}: {
+  request: RequestResult;
+  lookupId?: string;
+  company?: string;
+  jurisdiction?: string;
+}) {
   const verified = request.status === "verified";
   const conflict = request.status === "conflict";
 
@@ -154,6 +165,20 @@ export function RequestCard({ request }: { request: RequestResult }) {
                   <CopyButton value={request.letter} label="Copy letter" />
                 </div>
               </details>
+            )}
+
+            {lookupId && company && jurisdiction && lookupId !== "demo" && (
+              <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                <MarkSentButton
+                  lookupId={lookupId}
+                  company={company}
+                  requestType={request.type}
+                  jurisdiction={jurisdiction}
+                />
+                <span className="text-xs text-slate-500">
+                  After you submit through the official channel, mark it sent to start the deadline clocks.
+                </span>
+              </div>
             )}
           </>
         ) : (

@@ -2,21 +2,26 @@ from __future__ import annotations
 
 import json
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from typing import Any, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .config import settings
 from .db import get_session, init_db
+from .deadlines.calculator import compute_deadlines
+from .export_pdf import build_lookup_pdf
 from .lookup.crawler import normalize_domain
 from .lookup.orchestrator import run_lookup, stream_lookup
-from .models import Lookup, RegistryBroker, RegistryLinkCheck, RegistryMetric
+from .models import Lookup, RegistryBroker, RegistryLinkCheck, RegistryMetric, RequestRecord
 from .registry.score import score_publishing_health
+from .requests.escalation import build_escalation
+from .requests.service import request_to_dict
 
 
 @asynccontextmanager
@@ -191,6 +196,23 @@ class LookupRequest(BaseModel):
     jurisdiction: str = "CA"
 
 
+class TrackRequestIn(BaseModel):
+    lookup_id: Optional[str] = None
+    company: str = Field(min_length=1, max_length=255)
+    request_type: str = "know"
+    jurisdiction: str = "CA"
+    sent_at: Optional[datetime] = None
+
+
+class RequestUpdateIn(BaseModel):
+    notes: Optional[str] = None
+    status: Optional[str] = None
+
+
+class ReplyIn(BaseModel):
+    notes: Optional[str] = None
+
+
 @app.get("/api/health")
 @app.get("/health")
 async def health() -> dict[str, str]:
@@ -241,12 +263,110 @@ async def get_saved_lookup(
     raise HTTPException(status_code=404, detail="No saved lookup for this domain")
 
 
+@app.get("/api/lookup/{lookup_id}/export.pdf")
+async def export_lookup_pdf(lookup_id: str, session: AsyncSession = Depends(get_session)) -> Response:
+    lookup = await session.get(Lookup, lookup_id)
+    if lookup is None or lookup.result is None:
+        raise HTTPException(status_code=404, detail="Lookup not found")
+    pdf_bytes = build_lookup_pdf(lookup.result)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="privacy-rights-autopilot-{lookup_id[:8]}.pdf"'},
+    )
+
+
 @app.get("/api/lookup/{lookup_id}")
 async def get_lookup(lookup_id: str, session: AsyncSession = Depends(get_session)) -> dict[str, Any]:
     lookup = await session.get(Lookup, lookup_id)
     if lookup is None or lookup.result is None:
         raise HTTPException(status_code=404, detail="Lookup not found")
     return lookup.result
+
+
+@app.post("/api/requests")
+async def create_tracked_request(payload: TrackRequestIn, session: AsyncSession = Depends(get_session)) -> dict[str, Any]:
+    request_type = payload.request_type.strip().lower()
+    if request_type not in {"know", "delete", "correct", "optout"}:
+        raise HTTPException(status_code=400, detail="request_type must be know, delete, correct, or optout")
+    jurisdiction = payload.jurisdiction.strip().upper()
+    if jurisdiction not in {"CA", "EU"}:
+        raise HTTPException(status_code=400, detail="jurisdiction must be CA or EU")
+    sent_at = payload.sent_at or datetime.now(timezone.utc)
+    if sent_at.tzinfo is None:
+        sent_at = sent_at.replace(tzinfo=timezone.utc)
+    deadlines = compute_deadlines(sent_at, request_type, jurisdiction)
+    record = RequestRecord(
+        lookup_id=payload.lookup_id,
+        company=payload.company.strip(),
+        request_type=request_type,
+        jurisdiction=jurisdiction,
+        sent_at=sent_at,
+        status="sent",
+        notes="",
+        ack_due_at=deadlines["ack_due_at"],
+        response_due_at=deadlines["response_due_at"],
+        optout_due_at=deadlines["optout_due_at"],
+        extension_due_at=deadlines["extension_due_at"],
+    )
+    session.add(record)
+    await session.commit()
+    await session.refresh(record)
+    return request_to_dict(record)
+
+
+@app.get("/api/requests")
+async def list_tracked_requests(session: AsyncSession = Depends(get_session)) -> dict[str, Any]:
+    records = (
+        await session.execute(select(RequestRecord).order_by(RequestRecord.sent_at.desc(), RequestRecord.id.desc()))
+    ).scalars().all()
+    return {"items": [request_to_dict(record) for record in records]}
+
+
+@app.patch("/api/requests/{request_id}")
+async def update_tracked_request(
+    request_id: int,
+    payload: RequestUpdateIn,
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    record = await session.get(RequestRecord, request_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Request not found")
+    if payload.notes is not None:
+        record.notes = payload.notes
+    if payload.status is not None:
+        status = payload.status.strip().lower()
+        if status not in {"sent", "replied", "closed"}:
+            raise HTTPException(status_code=400, detail="status must be sent, replied, or closed")
+        record.status = status
+    await session.commit()
+    await session.refresh(record)
+    return request_to_dict(record)
+
+
+@app.post("/api/requests/{request_id}/reply")
+async def log_request_reply(
+    request_id: int,
+    payload: ReplyIn,
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    record = await session.get(RequestRecord, request_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Request not found")
+    if payload.notes is not None:
+        record.notes = payload.notes
+    record.status = "replied"
+    await session.commit()
+    await session.refresh(record)
+    return request_to_dict(record)
+
+
+@app.get("/api/requests/{request_id}/escalation")
+async def get_request_escalation(request_id: int, session: AsyncSession = Depends(get_session)) -> dict[str, str]:
+    record = await session.get(RequestRecord, request_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Request not found")
+    return {"body": build_escalation(record)}
 
 
 @app.get("/api/registry/summary")
