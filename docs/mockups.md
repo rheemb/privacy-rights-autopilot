@@ -111,4 +111,5 @@ Mark sent → deadlines/ccpa.py | gdpr.py → requests rows
 - `api/`: FastAPI + SQLAlchemy/SQLite dev DB; registry ingest for 2026 CSV (625 rows, 78 columns); full registry audit (1,250 checks); live lookup orchestrator with deterministic extraction, evidence quotes, confidence, letters, and verification.
 - Registry index and broker detail are wired to the live API via a Next.js `/api/*` rewrite.
 - `/lookup/[id]` now calls `POST /api/lookup` live and falls back to sample data only if the API is unreachable.
-- Next: SSE streaming, Fireworks/PydanticAI extraction (optional), deadline backend + tracker wiring, escalation/reply-notes backend, PDF export.
+- Day 2 complete: SSE streaming (`/api/lookup/stream`), Fireworks Nexus `auto` LLM extraction with quote/source validation, conflict state, and saved dated-result fallback are wired into the live lookup UI.
+- Next (Day 3, pending confirmation): deadline backend + tracker wiring, escalation/reply-notes backend, DROP handoff, PDF export.

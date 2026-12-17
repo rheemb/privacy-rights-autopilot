@@ -9,8 +9,8 @@ class Settings(BaseSettings):
     # Fireworks (optional in local dev; deterministic fallback is used without a key)
     fireworks_api_key: str = ""
     fireworks_base_url: str = "https://api.fireworks.ai/inference/v1"
-    fireworks_model_extract: str = "glm-5p3-flash"
-    fireworks_model_draft: str = "kimi-k3-fast"
+    fireworks_model_extract: str = "auto"
+    fireworks_model_draft: str = "auto"
 
     # Budgeted external fallback (never used for the bulk registry audit)
     jina_api_key: str = ""

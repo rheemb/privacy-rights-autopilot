@@ -358,3 +358,78 @@ def extract_requests(
 
         results.append(_unverified(label, request_type, privacy_url))
     return results
+
+
+NEGATIVE_SALE_TERMS = [
+    "we do not sell",
+    "we don't sell",
+    "we do not share",
+    "we don't share",
+    "does not sell",
+    "does not share",
+    "we never sell",
+    "we never share",
+]
+
+
+def apply_conflicts(
+    requests: list[dict[str, Any]],
+    pages: list[Page],
+    registry: Optional[dict[str, Any]],
+    checked_at: str,
+) -> list[dict[str, Any]]:
+    """Flag a genuine company-vs-registry disagreement for opt-out.
+
+    Only triggers when the company page makes a negative sale/share claim while
+    the CPPA registry filing reports sold/shared recipients. Separate valid
+    options are not treated as a conflict.
+    """
+    if not registry or not registry.get("registered"):
+        return requests
+    sold_to = registry.get("soldTo") or []
+    if not sold_to:
+        return requests
+    page, quote = find_explicit(pages, NEGATIVE_SALE_TERMS)
+    if page is None or not quote:
+        return requests
+    privacy_url = pick_privacy_page(pages).url
+    for request in requests:
+        if request.get("type") == "optout" and request.get("status") == "verified":
+            request["status"] = "conflict"
+            request["routeType"] = "none"
+            request["confidence"] = "low"
+            for key in ("routeValue", "routeLabel", "steps", "letter"):
+                request.pop(key, None)
+            request["evidence"] = [_evidence(page, quote, checked_at)]
+            request["officialPrivacyPage"] = privacy_url
+            request["conflictNote"] = (
+                "The company page states it does not sell or share personal information, while the CPPA registry "
+                f"filing reports sold/shared to: {', '.join(sold_to)}. Showing the official privacy page only; no draft is shown."
+            )
+    return requests
+
+
+def merge_saved_requests(
+    live_requests: list[dict[str, Any]],
+    previous_result: dict[str, Any],
+) -> tuple[list[dict[str, Any]], bool]:
+    """For each unverified live request, fall back to a verified saved request."""
+    previous_requests = {
+        item.get("type"): item
+        for item in previous_result.get("requests", [])
+        if isinstance(item, dict)
+    }
+    previous_checked = previous_result.get("checkedAt") or "an earlier date"
+    merged: list[dict[str, Any]] = []
+    saved_any = False
+    for request in live_requests:
+        previous = previous_requests.get(request.get("type"))
+        if request.get("status") == "unverified" and previous and previous.get("status") == "verified":
+            saved = dict(previous)
+            saved["saved"] = True
+            saved["savedCheckedAt"] = previous_checked
+            merged.append(saved)
+            saved_any = True
+        else:
+            merged.append(request)
+    return merged, saved_any

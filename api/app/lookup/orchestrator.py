@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import time
 import uuid
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 from typing import Any, Optional
 
@@ -10,12 +11,23 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..config import settings
+from ..db import SessionLocal
 from ..models import Lookup, RegistryBroker, RegistryLinkCheck, RegistryMetric
 from ..registry.score import score_publishing_health
 from .crawler import TIMEOUT_SECONDS, USER_AGENT, discover_pages, fetch_raw, normalize_domain
-from .extract import extract_requests
+from .extract import apply_conflicts, extract_requests, merge_saved_requests
+from .llm import llm_extract_candidates, merge_llm_candidates
 
 VALID_REQUESTS = {"know", "delete", "correct", "optout"}
+
+SOLD_FIELDS = [
+    ("sold_foreign_actor", "Foreign actor"),
+    ("sold_federal_gov", "Federal government"),
+    ("sold_state_govs", "State governments"),
+    ("sold_law_enforcement", "Law enforcement"),
+    ("sold_genai", "GenAI developer"),
+]
 
 
 def format_date(dt: datetime) -> str:
@@ -34,6 +46,7 @@ async def registry_card(session: AsyncSession, domain: str, year: int = 2026) ->
             "dropCovered": False,
             "metrics": empty_metrics,
             "brokerId": None,
+            "soldTo": [],
         }
 
     metric = (
@@ -61,6 +74,7 @@ async def registry_card(session: AsyncSession, domain: str, year: int = 2026) ->
             rights_is_homepage=match.rights_is_homepage,
         )
         health = score.total
+    sold_to = [label for field, label in SOLD_FIELDS if getattr(match, field)]
     return {
         "registered": True,
         "name": match.name,
@@ -73,6 +87,7 @@ async def registry_card(session: AsyncSession, domain: str, year: int = 2026) ->
             "deleteTotal": metric.delete_total if metric else None,
         },
         "brokerId": match.broker_id,
+        "soldTo": sold_to,
     }
 
 
@@ -118,6 +133,7 @@ async def run_lookup(
     request_types: list[str],
     jurisdiction: str = "CA",
     lookup_id: Optional[str] = None,
+    on_event: Optional[Callable[[dict[str, Any]], Awaitable[None]]] = None,
 ) -> dict[str, Any]:
     normalized = normalize_domain(domain)
     if not normalized:
@@ -127,6 +143,14 @@ async def run_lookup(
     now = datetime.now(timezone.utc)
     checked_at = format_date(now)
     agents: list[dict[str, Any]] = []
+
+    async def emit(name: str, detail: str, ms: Optional[int] = None, status: str = "done") -> None:
+        event: dict[str, Any] = {"name": name, "status": status, "detail": detail}
+        if ms is not None:
+            event["ms"] = ms
+        agents.append(event)
+        if on_event is not None:
+            await on_event({"type": "agent", "data": event})
 
     headers = {
         "User-Agent": USER_AGENT,
@@ -143,75 +167,82 @@ async def run_lookup(
         home = discovery["home"]
         pages = discovery["pages"]
 
-        agents.append(
-            {
-                "name": "Home crawl",
-                "status": "done" if not home.error else "failed",
-                "ms": home.elapsed_ms,
-                "detail": f"{discovery['links_found']} links found" if not home.error else (home.error or "fetch failed"),
-            }
+        await emit(
+            "Home crawl",
+            f"{discovery['links_found']} links found" if not home.error else (home.error or "fetch failed"),
+            home.elapsed_ms,
+            status="done" if not home.error else "failed",
         )
-        agents.append(
-            {
-                "name": "Policy crawl",
-                "status": "done",
-                "ms": crawl_ms,
-                "detail": f"{len(pages)} pages fetched",
-            }
-        )
-        agents.append({"name": "Sitemap", "status": "done", "detail": discovery["sitemap_detail"]})
-        agents.append(
-            {
-                "name": "Wayback",
-                "status": "done",
-                "detail": "not needed (live pages fetched)" if pages else "no live pages",
-            }
-        )
+        await emit("Policy crawl", f"{len(pages)} pages fetched", crawl_ms)
+        await emit("Sitemap", discovery["sitemap_detail"])
+        await emit("Wayback", "not needed (live pages fetched)" if pages else "no live pages")
 
         registry_started = time.perf_counter()
         registry = await registry_card(session, normalized)
-        agents.append(
-            {
-                "name": "Registry match",
-                "status": "done",
-                "ms": int((time.perf_counter() - registry_started) * 1000),
-                "detail": "registered broker" if registry["registered"] else "no registry match",
-            }
+        await emit(
+            "Registry match",
+            "registered broker" if registry["registered"] else "no registry match",
+            int((time.perf_counter() - registry_started) * 1000),
         )
 
         extract_started = time.perf_counter()
         requests = extract_requests(pages, normalized, selected, jurisdiction, checked_at)
         verified_now = sum(1 for r in requests if r.get("status") == "verified")
-        agents.append(
-            {
-                "name": "Extract",
-                "status": "done",
-                "ms": int((time.perf_counter() - extract_started) * 1000),
-                "detail": f"{verified_now} verified / {len(requests)} requested",
-            }
+        await emit(
+            "Extract",
+            f"{verified_now} verified / {len(requests)} requested",
+            int((time.perf_counter() - extract_started) * 1000),
         )
+
+        if settings.fireworks_api_key:
+            llm_started = time.perf_counter()
+            try:
+                candidates = await llm_extract_candidates(pages, selected)
+                requests = merge_llm_candidates(
+                    requests, candidates, pages, selected, jurisdiction, normalized, checked_at
+                )
+                merged_count = sum(1 for r in requests if r.get("llmAssisted"))
+                await emit(
+                    "LLM extract",
+                    f"{len(candidates)} candidate(s), {merged_count} merged",
+                    int((time.perf_counter() - llm_started) * 1000),
+                )
+            except Exception:
+                await emit(
+                    "LLM extract",
+                    "unavailable — deterministic fallback kept",
+                    int((time.perf_counter() - llm_started) * 1000),
+                    status="failed",
+                )
+
+        requests = apply_conflicts(requests, pages, registry, checked_at)
+        conflict_count = sum(1 for r in requests if r.get("status") == "conflict")
+        await emit("Conflict check", f"{conflict_count} conflict(s) flagged" if conflict_count else "no conflicts")
 
         verify_started = time.perf_counter()
         verified = await verify_routes(client, requests, asyncio.Semaphore(5))
-        agents.append(
-            {
-                "name": "Verify",
-                "status": "done",
-                "ms": int((time.perf_counter() - verify_started) * 1000),
-                "detail": f"{verified} routes verified",
-            }
-        )
+        await emit("Verify", f"{verified} routes verified", int((time.perf_counter() - verify_started) * 1000))
 
         letter_started = time.perf_counter()
         letter_count = sum(1 for r in requests if r.get("letter"))
-        agents.append(
-            {
-                "name": "Letter",
-                "status": "done",
-                "ms": int((time.perf_counter() - letter_started) * 1000),
-                "detail": f"{letter_count} draft(s) ready" if letter_count else "no written route",
-            }
+        await emit(
+            "Letter",
+            f"{letter_count} draft(s) ready" if letter_count else "no written route",
+            int((time.perf_counter() - letter_started) * 1000),
         )
+
+    saved_any = False
+    previous = (
+        await session.execute(
+            select(Lookup)
+            .where(Lookup.domain == normalized, Lookup.id != lookup_id)
+            .order_by(Lookup.created_at.desc())
+        )
+    ).scalars().first()
+    if previous is not None and previous.result:
+        requests, saved_any = merge_saved_requests(requests, previous.result)
+        if saved_any:
+            await emit("Saved fallback", "showing last checked result(s) where live lookup could not verify")
 
     result = {
         "id": lookup_id,
@@ -221,6 +252,7 @@ async def run_lookup(
         "agents": agents,
         "requests": requests,
         "registry": registry,
+        "savedFallback": saved_any,
     }
 
     existing = await session.get(Lookup, lookup_id)
@@ -246,3 +278,32 @@ async def run_lookup(
         existing.result = result
     await session.commit()
     return result
+
+
+async def stream_lookup(domain: str, request_types: list[str], jurisdiction: str = "CA"):
+    """Yield SSE-ready events while running a lookup in a dedicated session."""
+    queue: asyncio.Queue[Optional[dict[str, Any]]] = asyncio.Queue()
+
+    async def on_event(event: dict[str, Any]) -> None:
+        await queue.put(event)
+
+    async def runner() -> None:
+        try:
+            async with SessionLocal() as session:
+                result = await run_lookup(session, domain, request_types, jurisdiction, on_event=on_event)
+            await queue.put({"type": "result", "data": result})
+            await queue.put({"type": "done", "data": {"id": result["id"]}})
+        except Exception as exc:  # surface a clean SSE error event
+            await queue.put({"type": "error", "data": {"message": str(exc)}})
+        finally:
+            await queue.put(None)
+
+    task = asyncio.create_task(runner())
+    try:
+        while True:
+            item = await queue.get()
+            if item is None:
+                break
+            yield item
+    finally:
+        await task

@@ -30,13 +30,13 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ## Day 2 — Thu Dec 17: full lookup + LLM + SSE + failure
 
-- [~] Orchestrator with parallel agents + SSE stream — synchronous orchestrator done; SSE stream pending
-- [ ] Fireworks/PydanticAI extraction with deterministic fallback (use key if available) — deterministic fallback done
-- [x] Verbatim quote validation + confidence scoring (deterministic evidence quotes; LLM validation pending)
-- [~] Conflict handling, honest failure, saved dated result — honest failure + saved lookup done; conflict handling pending
-- [ ] Policy decoder only if ahead
-- [~] Tests: quote validation, failure/conflict, SSE — 10 unit tests pass; SSE test pending
-- [ ] **GATE: freeze scope. No new features after today.**
+- [x] Orchestrator with parallel agents + SSE stream (`GET /api/lookup/stream`; verified direct API + Next proxy)
+- [x] Fireworks extraction with deterministic fallback (Nexus `auto` via httpx + Pydantic validation; candidates quote/source validated)
+- [x] Verbatim quote validation + confidence scoring (deterministic + LLM candidates validated against source text)
+- [x] Conflict handling, honest failure, saved dated result (company-vs-registry conflict state + saved-result fallback + UI badges)
+- [ ] Policy decoder only if ahead (not built; optional)
+- [x] Tests: quote validation, failure/conflict, saved merge, SSE (13 unit tests pass + manual SSE curl checks)
+- [x] **GATE: freeze scope. Day 2 complete.**
 
 ## Day 3 — Fri Dec 18: letters + clocks + tracker + escalation + DROP
 
@@ -81,6 +81,13 @@ proof capture → policy decoder → local vault → reply notes → escalation.
   - 10 unit tests passing; web production build passing; screenshots in `docs/screenshots/`.
   - Supabase-ready SQL generated at `supabase/migrations/0001_init.sql`.
   - Remaining for Day 2: SSE streaming, optional Fireworks/PydanticAI extraction, conflict handling.
+- **Dec 16:** Completed Day 2:
+  - SSE streaming endpoint + live `LookupLive` client (agents stream in as they finish; result event renders cards; fallback to non-streaming, then saved result, then sample preview).
+  - Fireworks Nexus `auto` LLM extraction wired via httpx + Pydantic structured validation; quote/source validation prevents hallucinated routes. Deterministic extraction remains primary.
+  - Conflict handling: company negative sale/share claim vs registry sold-to filing → “Sources disagree” state, official privacy page only, no draft.
+  - Saved dated-result fallback: unverified live requests fall back per-request to the last verified saved result, labeled “Last checked [date]”.
+  - UI updated for saved, conflict, LLM-assisted states; 13 unit tests passing; web build passing.
+  - **Awaiting user confirmation to start Day 3.**
 
 ## Definition of done
 

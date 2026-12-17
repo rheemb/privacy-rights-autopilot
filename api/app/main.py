@@ -1,17 +1,20 @@
 from __future__ import annotations
 
+import json
 from contextlib import asynccontextmanager
 from typing import Any, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .config import settings
 from .db import get_session, init_db
-from .lookup.orchestrator import run_lookup
+from .lookup.crawler import normalize_domain
+from .lookup.orchestrator import run_lookup, stream_lookup
 from .models import Lookup, RegistryBroker, RegistryLinkCheck, RegistryMetric
 from .registry.score import score_publishing_health
 
@@ -189,6 +192,7 @@ class LookupRequest(BaseModel):
 
 
 @app.get("/api/health")
+@app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
 
@@ -199,6 +203,42 @@ async def create_lookup(payload: LookupRequest, session: AsyncSession = Depends(
         return await run_lookup(session, payload.domain, payload.requests, payload.jurisdiction)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/lookup/stream")
+async def lookup_stream(
+    domain: str = Query(min_length=1, max_length=255),
+    requests: str = Query(default="know,optout"),
+    jurisdiction: str = Query(default="CA"),
+) -> StreamingResponse:
+    selected = [item.strip() for item in requests.split(",") if item.strip()]
+
+    async def event_generator():
+        async for event in stream_lookup(domain, selected, jurisdiction):
+            yield f"event: {event['type']}\ndata: {json.dumps(event['data'])}\n\n"
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@app.get("/api/lookup/saved")
+async def get_saved_lookup(
+    domain: str = Query(min_length=1, max_length=255),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    normalized = normalize_domain(domain)
+    lookups = (
+        await session.execute(
+            select(Lookup).where(Lookup.domain == normalized).order_by(Lookup.created_at.desc())
+        )
+    ).scalars().all()
+    for lookup in lookups:
+        if lookup.result:
+            return {**lookup.result, "saved": True}
+    raise HTTPException(status_code=404, detail="No saved lookup for this domain")
 
 
 @app.get("/api/lookup/{lookup_id}")

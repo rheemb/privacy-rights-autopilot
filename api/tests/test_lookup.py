@@ -1,6 +1,7 @@
 from app.lookup.crawler import Link, Page
-from app.lookup.extract import extract_requests, find_sentence
+from app.lookup.extract import apply_conflicts, extract_requests, find_sentence, merge_saved_requests
 from app.lookup.letters import build_letter
+from app.lookup.llm import merge_llm_candidates
 
 
 def make_page() -> Page:
@@ -63,3 +64,74 @@ def test_letter_templates():
     eu = build_letter("delete", "EU", "acme.com")
     assert "one month" in eu
     assert "Article 17" in eu
+
+
+def test_conflict_between_company_statement_and_registry_sale():
+    page = Page(
+        url="https://acme.com/privacy",
+        final_url="https://acme.com/privacy",
+        status=200,
+        content_type="text/html",
+        title="Privacy Policy",
+        text="We do not sell personal information. California residents may opt out through Your Privacy Choices.",
+        links=[Link(url="https://acme.com/choices", text="Your Privacy Choices", score=8)],
+    )
+    requests = extract_requests([page], "acme.com", ["optout"], "CA", "Dec 16, 2026")
+    assert requests[0]["status"] == "verified"
+    registry = {"registered": True, "soldTo": ["GenAI developer"]}
+    requests = apply_conflicts(requests, [page], registry, "Dec 16, 2026")
+    assert requests[0]["status"] == "conflict"
+    assert requests[0]["routeType"] == "none"
+    assert "letter" not in requests[0]
+    assert "GenAI developer" in requests[0]["conflictNote"]
+    assert requests[0]["officialPrivacyPage"] == "https://acme.com/privacy"
+
+
+def test_saved_result_used_only_for_unverified_live_request():
+    live = [
+        {"type": "know", "status": "unverified", "routeType": "none"},
+        {"type": "optout", "status": "verified", "routeType": "toggle", "routeValue": "https://acme.com/choices"},
+    ]
+    previous = {
+        "checkedAt": "Dec 10, 2026",
+        "requests": [
+            {"type": "know", "status": "verified", "routeType": "email", "routeValue": "privacy@acme.com"},
+            {"type": "optout", "status": "verified", "routeType": "toggle", "routeValue": "https://old.example/choices"},
+        ],
+    }
+    merged, saved_any = merge_saved_requests(live, previous)
+    assert saved_any is True
+    by_type = {r["type"]: r for r in merged}
+    assert by_type["know"]["saved"] is True
+    assert by_type["know"]["savedCheckedAt"] == "Dec 10, 2026"
+    # Live verified route wins over the older saved route.
+    assert "saved" not in by_type["optout"]
+    assert by_type["optout"]["routeValue"] == "https://acme.com/choices"
+
+
+def test_llm_candidates_must_quote_source_verbatim():
+    page = Page(
+        url="https://acme.com/privacy",
+        final_url="https://acme.com/privacy",
+        status=200,
+        content_type="text/html",
+        title="Privacy Policy",
+        text="You may request access by emailing privacy@acme.com.",
+        links=[],
+        emails=["privacy@acme.com"],
+    )
+    deterministic = [{"type": "know", "label": "Right to know", "status": "unverified", "routeType": "none", "confidence": "low", "evidence": []}]
+    good = {
+        "request_type": "know",
+        "route_type": "email",
+        "route_value": "privacy@acme.com",
+        "evidence_quote": "You may request access by emailing privacy@acme.com.",
+        "confidence": "high",
+    }
+    bad = {**good, "evidence_quote": "Email us at totally-made-up@acme.com for access."}
+    merged_bad = merge_llm_candidates(deterministic, [bad], [page], ["know"], "CA", "acme.com", "Dec 16, 2026")
+    assert merged_bad[0]["status"] == "unverified"
+    merged_good = merge_llm_candidates(deterministic, [good], [page], ["know"], "CA", "acme.com", "Dec 16, 2026")
+    assert merged_good[0]["status"] == "verified"
+    assert merged_good[0]["routeValue"] == "privacy@acme.com"
+    assert merged_good[0]["llmAssisted"] is True

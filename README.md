@@ -57,20 +57,24 @@ Open `http://localhost:3000`.
 - Full registry audit: 1,250 checks; 374 rights links live, 223 broken, 28 errors, 346 rights-language pages (84s).
 - Live **California Data Broker Publishing Index**: stats, filters, CSV export, broker detail with health breakdown and self-reported metrics.
 - Live lookup pipeline for one domain: homepage/policy/sitemap crawl, deterministic route extraction, verbatim evidence quotes, confidence, letters, URL verification, registry match, honest failure state.
+- **SSE streaming**: `GET /api/lookup/stream` streams agent events + final result; `/lookup/[id]` uses `EventSource` and shows live agent progress.
+- **Fireworks Nexus `auto` LLM extraction** (optional; enabled when `FIREWORKS_API_KEY` is set in `api/.env`): structured JSON via httpx + Pydantic validation; every quote must appear verbatim in source text and every email/URL must be sourced from the page.
+- **Conflict handling**: company negative sale/share statement vs registry sold-to filing → “Sources disagree” state, official privacy page only, no draft.
+- **Saved dated-result fallback**: unverified live requests fall back per-request to the last verified saved result, labeled “Last checked [date]”.
 - `/lookup/[id]` wired to live API; `/registry` and `/registry/[broker_id]` wired to live API.
-- 10 unit tests passing (ingest, score, audit text extraction, lookup extraction, letters).
+- 13 unit tests passing (ingest, score, audit text extraction, lookup extraction, letters, conflict, saved merge, LLM quote validation).
 - Web production build passes.
 
-**Next**
-- SSE streaming for live agent updates.
-- Optional Fireworks/PydanticAI extraction (deterministic fallback works without a key).
+**Next (Day 3, pending user confirmation)**
 - Deadline calculator backend + tracker wiring; escalation/reply-notes backend; DROP handoff card; PDF export.
 - Deploy, 8–10 domain smoke tests, demo video, Nexus proof, submission.
 
 ## API endpoints
 
-- `GET /api/health`
+- `GET /api/health` (also `/health`)
 - `POST /api/lookup` — body `{ "domain": "walmart.com", "requests": ["know", "optout"], "jurisdiction": "CA" }`
+- `GET /api/lookup/stream?domain=...&requests=know,optout&jurisdiction=CA` — SSE agent + result events
+- `GET /api/lookup/saved?domain=...` — last saved result for a domain
 - `GET /api/lookup/{id}`
 - `GET /api/registry/summary`
 - `GET /api/registry?q=&status=&category=&sold_to=&limit=&offset=`

@@ -19,6 +19,10 @@ export interface RequestResult {
   letter?: string;
   steps?: string[];
   officialPrivacyPage?: string;
+  saved?: boolean;
+  savedCheckedAt?: string;
+  conflictNote?: string;
+  llmAssisted?: boolean;
 }
 
 export interface AgentStep {

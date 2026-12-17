@@ -16,12 +16,40 @@ const ROUTE_LABEL: Record<RequestResult["routeType"], string> = {
 const STATUS_VARIANT = {
   verified: "verified",
   unverified: "indicator",
-  conflict: "broken",
+  conflict: "indicator",
   saved: "neutral",
 } as const;
 
+function EvidenceBlock({ request }: { request: RequestResult }) {
+  if (request.evidence.length === 0) return null;
+  return (
+    <div>
+      <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-slate-500">Evidence</p>
+      <div className="space-y-2">
+        {request.evidence.map((ev) => (
+          <div key={`${ev.sourceUrl}-${ev.quote}`} className="rounded-lg border border-slate-200 bg-white p-3">
+            <p className="font-mono text-xs leading-5 text-slate-700">&ldquo;{ev.quote}&rdquo;</p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <a
+                href={ev.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 hover:text-blue-700 hover:underline"
+              >
+                {ev.sourceType} · {ev.sourceUrl} <ExternalLink className="h-3 w-3" />
+              </a>
+              <span>checked {ev.checkedAt}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function RequestCard({ request }: { request: RequestResult }) {
   const verified = request.status === "verified";
+  const conflict = request.status === "conflict";
 
   return (
     <Card className="h-full">
@@ -30,16 +58,55 @@ export function RequestCard({ request }: { request: RequestResult }) {
           <CardTitle className="text-base">{request.label}</CardTitle>
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge variant={STATUS_VARIANT[request.status]}>
-              {verified ? "Verified" : request.status === "unverified" ? "Could not verify" : request.status}
+              {verified
+                ? request.saved
+                  ? "Verified (saved)"
+                  : "Verified"
+                : conflict
+                  ? "Sources disagree"
+                  : request.status === "unverified"
+                    ? "Could not verify"
+                    : request.status}
             </Badge>
             {verified && <Badge variant="neutral">{ROUTE_LABEL[request.routeType]}</Badge>}
             {verified && <Badge variant="outline">{request.confidence} confidence</Badge>}
+            {request.saved && request.savedCheckedAt && (
+              <Badge variant="indicator">Last checked {request.savedCheckedAt}</Badge>
+            )}
+            {request.llmAssisted && <Badge variant="outline">LLM-assisted</Badge>}
           </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {verified ? (
+        {conflict ? (
+          <div className="space-y-3">
+            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+              <div>
+                <p className="font-medium">Sources disagree for this request.</p>
+                <p className="mt-1 text-amber-800">
+                  {request.conflictNote ??
+                    "The company and registry give conflicting information. No route or draft is shown."}
+                </p>
+              </div>
+            </div>
+            <EvidenceBlock request={request} />
+            {request.officialPrivacyPage && (
+              <Button variant="outline" size="sm" asChild>
+                <a href={request.officialPrivacyPage} target="_blank" rel="noreferrer">
+                  Open official privacy page <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </Button>
+            )}
+          </div>
+        ) : verified ? (
           <>
+            {request.saved && (
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
+                Live lookup could not verify this route. Showing the last checked result from{" "}
+                {request.savedCheckedAt ?? "an earlier date"}.
+              </p>
+            )}
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -72,29 +139,7 @@ export function RequestCard({ request }: { request: RequestResult }) {
               </div>
             )}
 
-            {request.evidence.length > 0 && (
-              <div>
-                <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-slate-500">Evidence</p>
-                <div className="space-y-2">
-                  {request.evidence.map((ev) => (
-                    <div key={`${ev.sourceUrl}-${ev.quote}`} className="rounded-lg border border-slate-200 bg-white p-3">
-                      <p className="font-mono text-xs leading-5 text-slate-700">&ldquo;{ev.quote}&rdquo;</p>
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                        <a
-                          href={ev.sourceUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 hover:text-blue-700 hover:underline"
-                        >
-                          {ev.sourceType} · {ev.sourceUrl} <ExternalLink className="h-3 w-3" />
-                        </a>
-                        <span>checked {ev.checkedAt}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            <EvidenceBlock request={request} />
 
             {request.letter && (
               <details className="group rounded-lg border border-slate-200 bg-white p-3">
