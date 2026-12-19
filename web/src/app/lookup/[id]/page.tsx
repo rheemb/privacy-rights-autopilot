@@ -19,10 +19,12 @@ export default async function LookupPage({
   }
   const selected = (sp.requests ?? "know,optout").split(",").filter(Boolean);
   const jurisdiction = sp.jurisdiction === "EU" ? "EU" : "CA";
+  const requests = selected.length ? selected : ["know", "optout"];
   return (
     <LookupLive
+      key={`${domain}|${requests.join(",")}|${jurisdiction}`}
       domain={domain}
-      requests={selected.length ? selected : ["know", "optout"]}
+      requests={requests}
       jurisdiction={jurisdiction}
     />
   );

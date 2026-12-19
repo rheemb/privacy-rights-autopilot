@@ -81,6 +81,30 @@ def test_explicit_know_term_does_not_recommend_unrelated_mailbox():
     assert results[0]["status"] == "unverified"
 
 
+def test_pick_email_prefers_privacy_mailbox_across_pages():
+    home = Page(
+        url="https://acme.com",
+        final_url="https://acme.com",
+        status=200,
+        content_type="text/html",
+        title="Home",
+        text="Media inquiries: press@acme.com",
+        emails=["press@acme.com"],
+    )
+    policy = Page(
+        url="https://acme.com/privacy",
+        final_url="https://acme.com/privacy",
+        status=200,
+        content_type="text/html",
+        title="Privacy Policy",
+        text="Contact privacy@acme.com for privacy requests.",
+        emails=["privacy@acme.com"],
+    )
+    results = extract_requests([home, policy], "acme.com", ["know"], "CA", "Dec 16, 2026")
+    assert results[0]["status"] == "verified"
+    assert results[0]["routeValue"] == "privacy@acme.com"
+
+
 def test_privacy_mailbox_allows_globalprivacy_prefix():
     page = Page(
         url="https://walmart.com/privacy",

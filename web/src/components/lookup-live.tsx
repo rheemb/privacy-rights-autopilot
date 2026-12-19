@@ -107,11 +107,6 @@ export function LookupLive({ domain, requests, jurisdiction }: LookupLiveProps) 
   useEffect(() => {
     let cancelled = false;
     let es: EventSource | null = null;
-    setAgents([]);
-    setData(null);
-    setPhase("streaming");
-    setUsingSaved(false);
-    setErrorMessage(null);
 
     const fallback = async () => {
       // 1) Non-streaming live lookup

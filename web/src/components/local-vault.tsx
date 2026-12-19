@@ -62,7 +62,8 @@ export function LocalVaultLetter({ letter }: { letter: string }) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setVault(loadVault());
+    const timer = window.setTimeout(() => setVault(loadVault()), 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   function update<K extends keyof VaultFields>(key: K, value: string) {

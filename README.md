@@ -65,11 +65,11 @@ Open `http://localhost:3000`.
 - **Deadline calculator**: CCPA/CPRA ack 10 business days, response 45 days (max 90 with extension), opt-out 15 business days; GDPR 1 month (max 3 with extension); US federal holidays excluded.
 - **Tracker**: live requests API (`POST/GET/PATCH /api/requests`, reply, escalation); “Mark as sent” on verified lookup routes; countdown chips, overdue detection, reply notes, mark replied, escalation draft (CPPA/AG or supervisory authority).
 - **DROP handoff card** on lookup result; **real PDF export** via `/api/lookup/{id}/export.pdf` (ReportLab).
-- 25 unit tests passing (ingest, score, audit, lookup, letters, conflict, saved merge, LLM validation, deadlines, requests, escalation, PDF).
+- 28 unit tests passing (ingest, score, audit, lookup, letters, conflict, saved merge, LLM validation, deadlines, requests, escalation, PDF).
 - Web production build passes.
 
 - **Day 4 complete:** 10-domain smoke test (`docs/smoke-test-results.md`), 20-broker audit consistency check (`docs/audit-spot-check.md`), 16/16 HTTP walkthrough (`docs/walkthrough-check.md`), deployment configs (`api/Dockerfile`, `render.yaml`, `docs/deployment.md`), and optional local-only identifier vault (`web/src/components/local-vault.tsx`).
-- 27 unit tests passing; web production build passes. **Code frozen.**
+- 28 unit tests passing; ESLint clean; web production build passes. **Code frozen.**
 - **Next (Day 5):** demo video, methodology, Nexus dashboard proof, HackerSquad submission. Hosted deploy deferred to user.
 
 ## API endpoints

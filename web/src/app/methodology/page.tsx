@@ -6,10 +6,10 @@ export const metadata = {
 };
 
 const clocks = [
-  ["CCPA/CPRA — confirm receipt", "10 business days"],
-  ["CCPA/CPRA — respond to know / delete / correct", "45 calendar days; +45 more with notice"],
+  ["CCPA/CPRA — confirm receipt (know / delete / correct)", "10 business days"],
+  ["CCPA/CPRA — respond to know / delete / correct", "45 calendar days; max 90 with extension notice"],
   ["CCPA/CPRA — honor opt-out of sale/share", "15 business days"],
-  ["GDPR — respond to a data subject request", "1 month; up to +2 months with notice"],
+  ["GDPR — respond to a data subject request", "1 month; max 3 months with extension notice"],
   ["GDPR — breach notification to regulator", "72 hours after becoming aware"],
   ["GDPR — notify affected individuals", "Without undue delay when risk is high"],
 ];
@@ -122,6 +122,12 @@ export default function MethodologyPage() {
                 </tbody>
               </table>
             </div>
+            <p className="mt-4 text-xs leading-5 text-slate-500">
+              Business days are counted Monday–Friday and exclude US federal holidays (observed dates). The tracker
+              starts clocks when you mark a request as sent. For California opt-out requests it shows the
+              15-business-day opt-out clock; for know/delete/correct it shows the acknowledgment and response clocks.
+              These are general information, not legal advice.
+            </p>
           </CardContent>
         </Card>
 

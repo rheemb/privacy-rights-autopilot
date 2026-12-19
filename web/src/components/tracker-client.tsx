@@ -54,14 +54,17 @@ export function TrackerClient() {
   const [openEscalation, setOpenEscalation] = useState<number | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
 
-  async function load() {
-    setLoading(true);
-    setError(null);
+  async function fetchRequests(showLoading: boolean) {
+    if (showLoading) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const res = await fetch("/api/requests", { cache: "no-store" });
       if (!res.ok) throw new Error("request failed");
       const data = await res.json();
       setItems(Array.isArray(data.items) ? data.items : []);
+      setError(null);
     } catch {
       setError("Could not load tracked requests. Make sure the API is running on port 8000.");
     } finally {
@@ -70,7 +73,28 @@ export function TrackerClient() {
   }
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    async function loadInitial() {
+      try {
+        const res = await fetch("/api/requests", { cache: "no-store" });
+        if (!res.ok) throw new Error("request failed");
+        const data = await res.json();
+        if (!cancelled) {
+          setItems(Array.isArray(data.items) ? data.items : []);
+          setError(null);
+        }
+      } catch {
+        if (!cancelled) {
+          setError("Could not load tracked requests. Make sure the API is running on port 8000.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    void loadInitial();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   function replaceItem(updated: TrackedRequest) {
@@ -154,7 +178,7 @@ export function TrackerClient() {
       <Card>
         <CardContent className="space-y-3 p-6">
           <p className="text-sm text-slate-700">{error}</p>
-          <Button variant="outline" size="sm" onClick={() => void load()}>
+          <Button variant="outline" size="sm" onClick={() => void fetchRequests(true)}>
             <RefreshCw className="h-3.5 w-3.5" /> Retry
           </Button>
         </CardContent>

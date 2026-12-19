@@ -34,25 +34,25 @@ export default function Home() {
   return (
     <div>
       <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-white to-slate-50">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-20">
+        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-14">
           <div className="flex flex-col justify-center">
             <Badge variant="default" className="w-fit">
               Fireworks Ultra-fast Buildathon · Indie
             </Badge>
-            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
+            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
               Know your privacy rights. Find the real route.
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">
+            <p className="mt-4 max-w-xl text-lg leading-8 text-slate-600">
               Evidence-backed requests for any company — with quoted sources, copy-ready letters, legal deadline
               clocks, and proof.
             </p>
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-2">
               <Badge variant="outline">CCPA/CPRA</Badge>
               <Badge variant="outline">GDPR templates</Badge>
               <Badge variant="outline">Evidence-backed</Badge>
               <Badge variant="outline">No auto-submit</Badge>
             </div>
-            <div className="mt-8 flex items-center gap-2 text-sm text-slate-500">
+            <div className="mt-6 flex items-center gap-2 text-sm text-slate-500">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
               No server-side identifiers. No auto-submit. Factual evidence, not legal verdicts.
             </div>

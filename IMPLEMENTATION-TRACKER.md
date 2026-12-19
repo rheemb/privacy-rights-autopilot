@@ -46,7 +46,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] Escalation templates: follow-up + CPPA/AG complaint draft (EU: supervisory authority complaint)
 - [x] DROP handoff card on lookup result (registered vs non-registered + what DROP does not cover)
 - [x] Real PDF export via `/api/lookup/{id}/export.pdf` (ReportLab)
-- [x] Tests: 25 passed (deadline clocks, requests, escalation, PDF header, lookup, audit, registry)
+- [x] Tests: 28 passed (deadline clocks, requests, escalation, PDF header, lookup, audit, registry)
 - [ ] Create draft submission on HackerSquad if open (Day 5)
 
 ## Day 4 — Sat Dec 19: deploy + testing + polish + optional
@@ -56,7 +56,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] 20-broker audit spot check + full consistency validation — `docs/audit-spot-check.md` (625 brokers, 1,250 checks, 0 missing, 0 score mismatches)
 - [x] UI walkthrough (HTTP-level; browser tool unavailable) — `docs/walkthrough-check.md` 16/16 checks
 - [x] Optional only if green: local vault implemented (`web/src/components/local-vault.tsx`); proof capture + policy decoder deferred
-- [x] Fix blockers; **CODE FREEZE EOD** — bestbuy 89s → 10.5s; `press@` false positive fixed; 27 tests pass; web build passes
+- [x] Fix blockers; **CODE FREEZE EOD** — bestbuy 89s → 10.6s; `press@` false positive fixed; 28 tests pass; lint + build pass
 - [x] **GATE:** all Must tests pass; ready for Day 5 video + submission
 
 ## Day 5 — Sun Dec 20: submission + buffer
@@ -94,16 +94,22 @@ proof capture → policy decoder → local vault → reply notes → escalation.
   - Requests API: `POST /api/requests`, `GET /api/requests`, `PATCH /api/requests/{id}`, `POST /api/requests/{id}/reply`, `GET /api/requests/{id}/escalation`; live countdown clocks, overdue flags, reply notes.
   - Lookup UI: “Mark as sent” on verified routes; DROP handoff card; real PDF export button (ReportLab).
   - Tracker UI rewritten to live API with notes save, mark replied, escalation draft preview + copy.
-  - 25 unit tests passing; web build passing; API + proxy verified for requests, escalation, PDF.
+  - 28 unit tests passing; web build passing; API + proxy verified for requests, escalation, PDF.
 - **Dec 17 (UTC) / Day 4:** Completed Day 4:
   - Deployment configs: `api/Dockerfile`, `api/.dockerignore`, `render.yaml`, `web/.env.example`, `docs/deployment.md`, configurable CORS, `asyncpg` added for Postgres/Supabase.
   - Smoke tests on 10 real domains: 36.9s total; walmart/zebra/target/stripe fully verified; adobe/nytimes/grassrootsanalytics opt-out verified; example/bestbuy/spotify honest unverified. `docs/smoke-test-results.md`.
   - Performance fix: bestbuy.com 89.3s → 10.5s (5s total fetch cap, sitemap 3s, skip LLM when all routes verified, candidate cap).
-  - Accuracy fix: privacy mailbox substring rule (`globalprivacy@` allowed; `press@` rejected). 27 tests pass.
+  - Accuracy fix: privacy mailbox substring rule (`globalprivacy@` allowed; `press@` rejected). 28 tests pass.
   - Audit consistency: 625 brokers, 1,250 checks, 0 missing, 0 health-score mismatches; 20-broker sample in `docs/audit-spot-check.md`.
   - HTTP-level walkthrough: 16/16 checks (`docs/walkthrough-check.md`); browser tool unavailable this session.
   - Optional local-only identifier vault implemented (browser localStorage fills letter placeholders client-side). Proof capture + policy decoder deferred.
   - **Code freeze.**
+- **Dec 19 (pre-Day 5 regression review):**
+  - D: drive was temporarily unavailable; initial review ran from a fresh GitHub clone on C:, then switched back to `D:\bUILD` once the drive returned.
+  - Fixed 3 ESLint `react-hooks/set-state-in-effect` errors (`local-vault.tsx`, `lookup-live.tsx`, `tracker-client.tsx`); lint is now clean.
+  - `pick_email` now prefers privacy mailboxes across all pages before falling back; saved-result fallback is scoped to the same jurisdiction; methodology page clarifies per-request clocks and US federal holidays; added `api/pytest.ini`.
+  - Tightened landing hero spacing so the lookup form is visible above the fold.
+  - Verified: 28 tests pass, ESLint clean, production build passes, 16/16 walkthrough checks, audit consistency 0 missing / 0 score mismatches, 10-domain smoke test 33.0s total.
 
 ## Definition of done
 

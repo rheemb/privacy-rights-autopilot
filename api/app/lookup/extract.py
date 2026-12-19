@@ -160,6 +160,12 @@ def find_explicit(pages: list[Page], terms: list[str]) -> tuple[Optional[Page], 
 
 
 def pick_email(pages: list[Page]) -> tuple[Optional[str], Optional[Page]]:
+    # Prefer a privacy-oriented mailbox anywhere on the site before falling
+    # back to the first available address.
+    for page in pages:
+        for email in page.emails:
+            if _privacy_mailbox(email):
+                return email, page
     for page in pages:
         if page.emails:
             return page.emails[0], page

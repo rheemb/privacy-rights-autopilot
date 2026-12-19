@@ -239,7 +239,11 @@ async def run_lookup(
     previous = (
         await session.execute(
             select(Lookup)
-            .where(Lookup.domain == normalized, Lookup.id != lookup_id)
+            .where(
+                Lookup.domain == normalized,
+                Lookup.id != lookup_id,
+                Lookup.jurisdiction == jurisdiction,
+            )
             .order_by(Lookup.created_at.desc())
         )
     ).scalars().first()
