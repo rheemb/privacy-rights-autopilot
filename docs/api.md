@@ -1,6 +1,6 @@
 # API Reference
 
-Base URL: [Privacy Rights Autopilot](https://rights-autopilot.vercel.app/). The site proxies `/api/*` to the backend.
+Base URL: [Privacy Rights Autopilot](https://ca-privacy-rights.vercel.app/). The site proxies `/api/*` to the backend.
 
 ## Health
 

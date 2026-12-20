@@ -1,6 +1,6 @@
 # Privacy Rights Autopilot
 
-[Try the live app](https://rights-autopilot.vercel.app/) · [Browse the California Data Broker Index](https://rights-autopilot.vercel.app/registry)
+[Try the live app](https://ca-privacy-rights.vercel.app/) · [Browse the California Data Broker Index](https://ca-privacy-rights.vercel.app/registry)
 
 A person who wants to see, delete, or opt out of the use of their data has to find the right company form or email, figure out what to send, and remember when a reply is due. Privacy Rights Autopilot finds the published request channel, shows the evidence, and helps them follow through. The registry index covers 625 California data brokers.
 
@@ -28,4 +28,4 @@ Draft details stay in your browser. Tracker records are stored on the server and
 
 Solo Indie entry for the Fireworks Ultra-fast Buildathon. I used OpenCode with Fireworks Nexus Auto to build the registry audit worker, which checks broker websites and published privacy rights links.
 
-[Methodology](https://rights-autopilot.vercel.app/methodology) · [Deployment notes](docs/deployment.md)
+[Methodology](https://ca-privacy-rights.vercel.app/methodology) · [Deployment notes](docs/deployment.md)
