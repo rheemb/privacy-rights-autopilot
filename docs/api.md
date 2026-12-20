@@ -1,7 +1,6 @@
 # API Reference
 
-Base URL (local): `http://127.0.0.1:8000`  
-Hosted: use the Vercel app's `/api/*` proxy (or the Render API origin directly).
+Base URL: [Privacy Rights Autopilot](https://rights-autopilot.vercel.app/). The site proxies `/api/*` to the backend.
 
 ## Health
 
