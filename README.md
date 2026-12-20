@@ -2,6 +2,8 @@
 
 **Fireworks Ultra-fast Buildathon — Indie track (solo).**
 
+**Live demo:** https://privacy-rights-autopilot.vercel.app/
+
 Find the real privacy route, draft the request, track the legal clock, escalate if ignored, and prove what happened — across any company. Plus a live **California Data Broker Publishing Index** built from the official CPPA registry CSV and live link checks.
 
 > General information, not legal advice. No auto-submit. No server-side identifiers.
