@@ -6,14 +6,14 @@
 
 **One-liner:** Find the real privacy route, draft the request, track the legal clock, escalate if ignored, and prove what happened — across any company. Plus a live **California Data Broker Publishing Index** built from the official CPPA registry CSV and live link checks.
 
-**Track:** Indie · **Team:** solo · **Deadline:** Mon, Dec 21, 07:59 UTC (submissions open Dec 18).
+**Track:** Indie · **Team:** solo · **Deadline:** Sun, Dec 20, 8:59 PM Pacific / 11:59 PM Eastern / Mon, Dec 21, 04:59 UTC (submissions open Dec 18).
 
 This plan restores the docx's autopilot scope (find + file + track + enforce + prove) and adds the registry publishing index, while keeping the safety decisions: no auto-submit, no server-side identifiers, honest failure, factual evidence.
 
 ## 2. Track and constraints
 
 - **Track:** Indie. **Team:** solo.
-- **Build window:** Dec 14–20, 2026. **Submit by:** Mon, Dec 21, 07:59 UTC. Submissions open Dec 18.
+- **Build window:** Dec 14–20, 2026. **Submit by:** Sun, Dec 20, 8:59 PM Pacific / 11:59 PM Eastern / Mon, Dec 21, 04:59 UTC. Submissions open Dec 18.
 - Start new work during the event. Use Nexus to build; keep private redacted Nexus dashboard proof.
 - **Event tasks:** Ultra-fast daily challenges Dec 15–19 (posted 17:00 UTC, submit by 23:00 UTC); Dec 17 office hours/no live sessions; Discord support.
 - The starter kit mentioned in the docx is not in `D:\bUILD`; treat it as prior exploration, rebuild during the event, and disclose it in the submission.
@@ -291,13 +291,13 @@ docs/               methodology.md, mockups.md
 - **Dec 18:** letters (CCPA/GDPR), all clocks, tracker, escalation, DROP, reply notes; deadline-clock tests; submission draft. **~8 h**
 - **Dec 19:** deploy; 8–10 domain smoke tests + 20-broker audit spot check + UI walkthrough; fix. Optional modules only if green. **~8 h**
 - **Dec 20:** video, README, methodology, Nexus proof, submission; buffer. **~6 h**
-- **Dec 21 07:59 UTC:** submit.
+- **Deadline:** Sun Dec 20, 8:59 PM Pacific / 11:59 PM Eastern / Mon Dec 21, 04:59 UTC.
 
 **Gates:**
 - **Dec 16 EOD:** one domain + registry index working, else cut optional items.
 - **Dec 17 EOD:** freeze features; no new features after.
 - **Dec 19 EOD:** tests pass; if not, stop coding, fix only blockers, record video.
-- **Dec 20 EOD:** submission complete; no code changes after.
+- **Submit by Sun Dec 20, 8:59 PM Pacific / 11:59 PM Eastern (Mon Dec 21, 04:59 UTC):** submission complete; no code changes after.
 
 **Cut order:** proof capture → policy decoder → local vault → reply notes → escalation. Never cut Must. DROP stays (1 h).
 
@@ -310,25 +310,25 @@ docs/               methodology.md, mockups.md
 - **UI:** lookup → result → letter → tracker → export PDF → registry filters → mobile.
 - **Submission dry run:** public repo, video, Nexus proof, live links.
 
-## 15. Demo script (90s)
+## 15. Official judging demo (~4 minutes, human voice)
 
-1. Problem: rights exist, routes buried, brokers publish broken links, deadlines missed.
-2. Buried-route company → live agents → verified route + letter + countdown.
-3. No-route company → honest failure + official privacy page.
-4. Registry card: registered broker + self-reported fulfillment/denial/median + live link health + DROP coverage.
-5. `/registry` filtered to "broken rights link" or "geolocation + GenAI, high denial" → detail evidence.
-6. Tracker: mark sent → countdown; missed deadline → escalation draft.
-7. Optional: local "what they know" checklist → letter populated client-side.
-8. Optional: Privacy Choice Check factual indicator segment.
-9. "My favorite Fireworks Nexus feature…" with a real build example.
+Recorded in the buildathon website **Demo** tab (enter project name first; 5-minute cap; one take; **own human voice required — AI narration is disqualified**). Full script in `docs/demo-video-script.md`.
+
+1. **0:00–0:25 — Problem:** homepage; who it's for and the task they struggle with.
+2. **0:25–0:55 — Walkthrough + Nexus task:** what was built; one real task done with Nexus in OpenCode (registry audit worker: 625 brokers / 1,250 URLs in ~84s); state the actual Nexus model option used; show the resulting feature/code.
+3. **0:55–2:35 — Live walmart.com lookup:** streaming agents → verified email route + source quote + request draft → opt-out toggle → mark sent → tracker deadlines.
+4. **2:35–3:25 — Registry + honest failure:** `/registry` stats/filter → broker detail evidence → `example.com` shows “Could not verify” with official privacy page only.
+5. **3:25–4:00 — Favorite Nexus feature:** say “My favorite feature about Fireworks Nexus is…” with a concrete build example; close on app/repo.
 
 ## 16. Submission checklist
 
 - Public GitHub repo.
 - Project overview: user, problem, approach.
-- Demo video: problem, walkthrough, real run, favorite Nexus feature.
-- Builder/track info: Indie, solo, coding agent, Nexus model option.
-- Private redacted Nexus dashboard proof: models used, spend/usage, estimated savings, note connecting activity to project.
+- Demo video: recorded in the website Demo tab; ~4 minutes, 5-minute cap, human voice only (AI narration disqualified); problem, walkthrough + real Nexus build task, live run, favorite Nexus feature.
+- Builder/track info: Indie, solo, OpenCode, Nexus model option (resolve open-only vs open+closed before submitting).
+- Private Nexus proof: Account ID + specific build-task note + two screenshots (Analytics → Usage: build-week dates, total tokens, model names; Savings: last seven days, savings, spend); redact email/API keys/billing.
+- Social profiles (LinkedIn/X/Discord) or mark none.
+- Review → “I’m ready to submit” → Submit.
 - Disclose prior docx exploration, starter-kit mention, and material AI assistance.
 - Keep links live through judging.
 

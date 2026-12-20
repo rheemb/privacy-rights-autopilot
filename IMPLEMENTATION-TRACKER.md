@@ -1,7 +1,7 @@
 # Implementation Tracker — Privacy Rights Autopilot
 
 **Target:** code complete + tested by **end of Sat Dec 19, 2026**.  
-**Submit:** **Sun Dec 20, 2026** (a full day before the hard deadline of Mon Dec 21, 07:59 UTC).  
+**Submit:** **Sun Dec 20, 2026 — hard deadline Sun Dec 20, 8:59 PM Pacific / 11:59 PM Eastern / Mon Dec 21, 04:59 UTC.**  
 **Scope:** deadline-safe — Must + committed Should (DROP handoff, escalation templates, reply notes). Optional modules only if ahead.
 
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -61,12 +61,14 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ## Day 5 — Sun Dec 20: submission + buffer
 
-- [ ] Record 90-second demo video (problem, walkthrough, real run, favorite Nexus feature)
-- [ ] README + methodology page
-- [ ] Private redacted Nexus dashboard proof
+- [x] README + methodology page
+- [ ] Fill project details + GitHub link + description in submission dashboard
+- [ ] Resolve Nexus model category (dashboard says Open only; chart shows Closed models — check actual OpenCode sessions, update to Open + closed if allowed or ask in #nexus)
+- [ ] Record and select **~4-minute human-voice judging demo** in the buildathon website Demo tab (enter project name first; 5-minute cap; one take; AI narration disqualified) — script: `docs/demo-video-script.md`
+- [ ] Private Nexus proof: Account ID + specific build-task note + two screenshots (Analytics → Usage; Savings) + social profiles
 - [ ] Disclose prior docx exploration, starter-kit mention, AI assistance
-- [ ] Submit on HackerSquad; verify links live
-- [ ] **SUBMIT BY EOD DEC 20** (hard deadline Mon Dec 21, 07:59 UTC)
+- [ ] Review → “I’m ready to submit” → Submit; verify links live
+- [ ] **DEADLINE: Sun Dec 20, 8:59 PM Pacific / 11:59 PM Eastern / Mon Dec 21, 04:59 UTC**
 
 ## Cut order if behind
 
