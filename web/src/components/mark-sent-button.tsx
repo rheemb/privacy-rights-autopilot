@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { getSessionId } from "@/lib/session";
 
 export function MarkSentButton({
   lookupId,
@@ -24,7 +25,7 @@ export function MarkSentButton({
     try {
       const res = await fetch("/api/requests", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Session-Id": getSessionId() },
         body: JSON.stringify({
           lookup_id: lookupId,
           company,

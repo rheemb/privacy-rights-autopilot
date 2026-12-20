@@ -70,11 +70,7 @@
 ### 6:30–6:45 PM EST / 3:30–3:45 PM PST — Demo prep
 
 - [ ] Open tabs: `http://localhost:3000`, `/registry`, `/registry/1000`, `/tracker`.
-- [ ] Confirm `/tracker` shows demo rows. If not, seed the overdue row:
-  ```powershell
-  $body = @{ company = 'beta-metrics.example'; request_type = 'optout'; jurisdiction = 'CA'; sent_at = '2026-12-01T12:00:00Z' } | ConvertTo-Json
-  Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/requests' -ContentType 'application/json' -Body $body
-  ```
+- [ ] `/tracker` starts empty — tracker records are isolated per browser session. During the recording, click **Mark as sent** on the walmart right-to-know card and show the new request with its deadline clocks.
 - [ ] Optional fresh demo: delete the old walmart lookup:
   ```powershell
   cd D:\bUILD\api

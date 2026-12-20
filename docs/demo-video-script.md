@@ -29,14 +29,9 @@
    - `http://localhost:3000` (landing page)
    - `http://localhost:3000/registry`
    - `http://localhost:3000/registry/1000` (broker detail)
-   - `http://localhost:3000/tracker` (confirm the two demo rows are visible)
+   - `http://localhost:3000/tracker` (starts empty — tracker records are isolated per browser session; you'll create your own demo request by clicking **Mark as sent** during the recording)
 6. Close notifications/other tabs; browser zoom 110–125%; **never show `api/.env` or your API key**.
-7. If `/tracker` has no overdue demo row, seed one:
-   ```powershell
-   $body = @{ company = 'beta-metrics.example'; request_type = 'optout'; jurisdiction = 'CA'; sent_at = '2026-12-01T12:00:00Z' } | ConvertTo-Json
-   Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/requests' -ContentType 'application/json' -Body $body
-   ```
-8. Optional: delete the previous `walmart.com` lookup so the demo starts fresh:
+7. Optional: delete the previous `walmart.com` lookup so the demo starts fresh:
    ```powershell
    cd D:\bUILD\api
    .\.venv\Scripts\python.exe -c "import sqlite3; c=sqlite3.connect('privacy_route.db'); c.execute('delete from lookups where domain=?', ('walmart.com',)); c.commit()"
@@ -55,7 +50,7 @@
 
 ## 0:25–0:55 — Workflow + one real task you used Nexus in OpenCode to build
 
-**On screen:** Briefly show your OpenCode session / the file `api/app/registry/audit.py` or `api/app/scripts/audit_registry.py` (or the `/registry` result) so judges see the work Nexus contributed to. Name the model option you actually used.
+**On screen:** Briefly show your OpenCode session / the file `api/app/registry/audit.py` or `api/scripts/audit_registry.py` (or the `/registry` result) so judges see the work Nexus contributed to. Name the model option you actually used.
 
 **Talking points / sample narration:**
 > It finds the real privacy route for any company, drafts the request, tracks the legal clock, and proves what happened. I built it in OpenCode connected to Fireworks Nexus Auto, using [state your actual model option]. One real task I used Nexus for was building the registry audit worker: an async Python service that checks every broker’s published rights URL, follows redirects, parses HTML and PDFs, and scores publishing health. It checked 1,250 URLs across all 625 brokers in about 84 seconds.
@@ -72,7 +67,7 @@
 5. Point at **Opt out of sale/share**: `Verified · Toggle / link`, “Your Privacy Choices”, `https://www.walmart.com/privacyrequest`, and the steps.
 6. Click **Mark as sent** on Right to know; wait for the toast.
 7. Click **View tracker →** (or open `/tracker`) and show the new card with **Ack due**, **Response due**, and **Max response if extended** clocks.
-8. Scroll to the overdue `beta-metrics.example` row and click **Escalate** to show the follow-up + CPPA/AG complaint draft.
+8. Mention that if a deadline passes, an **Escalate** button appears and generates a follow-up + CPPA/AG complaint draft (no need to click it — the walmart request is on track).
 
 **Talking points / sample narration:**
 > Now let’s run a live lookup for walmart.com in California. I’ll keep Right to know and Opt out of sale/share checked and click Find my privacy route. Agents stream in as they crawl the footer, policy pages, and sitemap. For Right to know, it found globalprivacy@wal-mart.com, with the exact quote from Walmart’s privacy page, the source URL, and the date checked. This is the copy-ready request letter; I can fill in my details locally in the browser so they never go to the server. For Opt out of sale/share, it found the “Your Privacy Choices” link and the steps to opt out. Every route is verified, or the app says it couldn’t verify it. I’ll mark this request as sent. That opens the tracker and starts the CCPA clocks: ten business days to acknowledge, forty-five days to respond, and up to ninety if the company takes an extension. If a deadline passes, the tracker drafts a follow-up and a complaint to the California Privacy Protection Agency and the Attorney General. I can also save reply notes and mark it as replied.

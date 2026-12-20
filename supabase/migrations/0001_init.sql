@@ -21,8 +21,8 @@ CREATE TABLE fallback_usage (
 	units INTEGER NOT NULL, 
 	PRIMARY KEY (id)
 );
-CREATE INDEX ix_fallback_usage_month ON fallback_usage (month);
 CREATE INDEX ix_fallback_usage_day ON fallback_usage (day);
+CREATE INDEX ix_fallback_usage_month ON fallback_usage (month);
 CREATE INDEX ix_fallback_usage_provider ON fallback_usage (provider);
 
 CREATE TABLE lookups (
@@ -45,7 +45,7 @@ CREATE TABLE registry_brokers (
 	name VARCHAR(512) NOT NULL, 
 	dba VARCHAR(512), 
 	website TEXT, 
-	website_domain VARCHAR(255), 
+	website_domain TEXT, 
 	email VARCHAR(320), 
 	phone VARCHAR(64), 
 	address TEXT, 
@@ -83,10 +83,10 @@ CREATE TABLE registry_brokers (
 	PRIMARY KEY (id), 
 	CONSTRAINT uq_registry_broker_year UNIQUE (broker_id, year)
 );
-CREATE INDEX ix_registry_brokers_year ON registry_brokers (year);
 CREATE INDEX ix_registry_brokers_website_domain ON registry_brokers (website_domain);
-CREATE INDEX ix_registry_brokers_broker_id ON registry_brokers (broker_id);
+CREATE INDEX ix_registry_brokers_year ON registry_brokers (year);
 CREATE INDEX ix_registry_brokers_rights_domain ON registry_brokers (rights_domain);
+CREATE INDEX ix_registry_brokers_broker_id ON registry_brokers (broker_id);
 
 CREATE TABLE registry_link_checks (
 	id SERIAL NOT NULL, 
@@ -134,6 +134,7 @@ CREATE INDEX ix_registry_metrics_year ON registry_metrics (year);
 CREATE TABLE requests (
 	id SERIAL NOT NULL, 
 	lookup_id VARCHAR(36), 
+	session_id VARCHAR(64), 
 	company VARCHAR(255) NOT NULL, 
 	request_type VARCHAR(32) NOT NULL, 
 	jurisdiction VARCHAR(32) NOT NULL, 
@@ -146,4 +147,5 @@ CREATE TABLE requests (
 	notes TEXT, 
 	PRIMARY KEY (id)
 );
+CREATE INDEX ix_requests_session_id ON requests (session_id);
 CREATE INDEX ix_requests_lookup_id ON requests (lookup_id);

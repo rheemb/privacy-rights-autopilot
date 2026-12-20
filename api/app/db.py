@@ -37,6 +37,16 @@ async def init_db() -> None:
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        # Lightweight auto-migration for the tracker session isolation column.
+        if _is_sqlite:
+            result = await conn.exec_driver_sql("PRAGMA table_info(requests)")
+            columns = {row[1] for row in result.fetchall()}
+            if "session_id" not in columns:
+                await conn.exec_driver_sql("ALTER TABLE requests ADD COLUMN session_id VARCHAR(64)")
+            await conn.exec_driver_sql("CREATE INDEX IF NOT EXISTS ix_requests_session_id ON requests (session_id)")
+        else:
+            await conn.exec_driver_sql("ALTER TABLE requests ADD COLUMN IF NOT EXISTS session_id VARCHAR(64)")
+            await conn.exec_driver_sql("CREATE INDEX IF NOT EXISTS ix_requests_session_id ON requests (session_id)")
 
 
 async def get_session() -> AsyncIterator[AsyncSession]:

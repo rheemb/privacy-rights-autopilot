@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
@@ -284,8 +284,19 @@ async def get_lookup(lookup_id: str, session: AsyncSession = Depends(get_session
     return lookup.result
 
 
+def require_session_id(x_session_id: Optional[str] = Header(default=None, alias="X-Session-Id")) -> str:
+    value = (x_session_id or "").strip()
+    if not value or len(value) > 64:
+        raise HTTPException(status_code=400, detail="X-Session-Id header is required")
+    return value
+
+
 @app.post("/api/requests")
-async def create_tracked_request(payload: TrackRequestIn, session: AsyncSession = Depends(get_session)) -> dict[str, Any]:
+async def create_tracked_request(
+    payload: TrackRequestIn,
+    session: AsyncSession = Depends(get_session),
+    session_id: str = Depends(require_session_id),
+) -> dict[str, Any]:
     request_type = payload.request_type.strip().lower()
     if request_type not in {"know", "delete", "correct", "optout"}:
         raise HTTPException(status_code=400, detail="request_type must be know, delete, correct, or optout")
@@ -298,6 +309,7 @@ async def create_tracked_request(payload: TrackRequestIn, session: AsyncSession 
     deadlines = compute_deadlines(sent_at, request_type, jurisdiction)
     record = RequestRecord(
         lookup_id=payload.lookup_id,
+        session_id=session_id,
         company=payload.company.strip(),
         request_type=request_type,
         jurisdiction=jurisdiction,
@@ -316,9 +328,16 @@ async def create_tracked_request(payload: TrackRequestIn, session: AsyncSession 
 
 
 @app.get("/api/requests")
-async def list_tracked_requests(session: AsyncSession = Depends(get_session)) -> dict[str, Any]:
+async def list_tracked_requests(
+    session: AsyncSession = Depends(get_session),
+    session_id: str = Depends(require_session_id),
+) -> dict[str, Any]:
     records = (
-        await session.execute(select(RequestRecord).order_by(RequestRecord.sent_at.desc(), RequestRecord.id.desc()))
+        await session.execute(
+            select(RequestRecord)
+            .where(RequestRecord.session_id == session_id)
+            .order_by(RequestRecord.sent_at.desc(), RequestRecord.id.desc())
+        )
     ).scalars().all()
     return {"items": [request_to_dict(record) for record in records]}
 
@@ -328,9 +347,10 @@ async def update_tracked_request(
     request_id: int,
     payload: RequestUpdateIn,
     session: AsyncSession = Depends(get_session),
+    session_id: str = Depends(require_session_id),
 ) -> dict[str, Any]:
     record = await session.get(RequestRecord, request_id)
-    if record is None:
+    if record is None or record.session_id != session_id:
         raise HTTPException(status_code=404, detail="Request not found")
     if payload.notes is not None:
         record.notes = payload.notes
@@ -349,9 +369,10 @@ async def log_request_reply(
     request_id: int,
     payload: ReplyIn,
     session: AsyncSession = Depends(get_session),
+    session_id: str = Depends(require_session_id),
 ) -> dict[str, Any]:
     record = await session.get(RequestRecord, request_id)
-    if record is None:
+    if record is None or record.session_id != session_id:
         raise HTTPException(status_code=404, detail="Request not found")
     if payload.notes is not None:
         record.notes = payload.notes
@@ -362,9 +383,13 @@ async def log_request_reply(
 
 
 @app.get("/api/requests/{request_id}/escalation")
-async def get_request_escalation(request_id: int, session: AsyncSession = Depends(get_session)) -> dict[str, str]:
+async def get_request_escalation(
+    request_id: int,
+    session: AsyncSession = Depends(get_session),
+    session_id: str = Depends(require_session_id),
+) -> dict[str, str]:
     record = await session.get(RequestRecord, request_id)
-    if record is None:
+    if record is None or record.session_id != session_id:
         raise HTTPException(status_code=404, detail="Request not found")
     return {"body": build_escalation(record)}
 

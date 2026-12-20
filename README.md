@@ -2,7 +2,7 @@
 
 **Fireworks Ultra-fast Buildathon — Indie track (solo).**
 
-**Live demo:** https://privacy-rights-autopilot.vercel.app/
+**Live demo:** https://rights-autopilot.vercel.app/ (alias: https://privacy-rights-autopilot.vercel.app/)
 
 Find the real privacy route, draft the request, track the legal clock, escalate if ignored, and prove what happened — across any company. Plus a live **California Data Broker Publishing Index** built from the official CPPA registry CSV and live link checks.
 
@@ -72,7 +72,8 @@ Open `http://localhost:3000`.
 
 - **Day 4 complete:** 10-domain smoke test (`docs/smoke-test-results.md`), 20-broker audit consistency check (`docs/audit-spot-check.md`), 16/16 HTTP walkthrough (`docs/walkthrough-check.md`), deployment configs (`api/Dockerfile`, `render.yaml`, `docs/deployment.md`), and optional local-only identifier vault (`web/src/components/local-vault.tsx`).
 - 28 unit tests passing; ESLint clean; web production build passes. **Code frozen.**
-- **Next (Day 5):** demo video, methodology, Nexus dashboard proof, HackerSquad submission. Hosted deploy deferred to user.
+- **Live deployment:** https://rights-autopilot.vercel.app/ (Vercel frontend + Render FastAPI + Supabase Postgres, 625 audited brokers). Tracker records are isolated per browser session.
+- **Next (Day 5):** demo video, Nexus dashboard proof, HackerSquad submission.
 
 ## API endpoints
 

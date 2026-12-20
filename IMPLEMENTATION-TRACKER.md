@@ -112,6 +112,10 @@ proof capture → policy decoder → local vault → reply notes → escalation.
   - `pick_email` now prefers privacy mailboxes across all pages before falling back; saved-result fallback is scoped to the same jurisdiction; methodology page clarifies per-request clocks and US federal holidays; added `api/pytest.ini`.
   - Tightened landing hero spacing so the lookup form is visible above the fold.
   - Verified: 28 tests pass, ESLint clean, production build passes, 16/16 walkthrough checks, audit consistency 0 missing / 0 score mismatches, 10-domain smoke test 33.0s total.
+- **Dec 20 (Day 5, pre-submission):**
+  - Live deployment verified: `https://rights-autopilot.vercel.app/` (alias `https://privacy-rights-autopilot.vercel.app/`) — Vercel frontend + Render API + Supabase Postgres; `/api/health` ok, 625 audited brokers, live `walmart.com` lookup returned verified email + opt-out toggle.
+  - Fixed tracker cross-visitor privacy leak: tracker API now requires `X-Session-Id` (anonymous per-browser localStorage id), `requests.session_id` column with automatic startup migration (SQLite + Postgres), list/update/reply/escalation scoped to the owning session. Frontend `MarkSentButton` and `/tracker` send the header.
+  - Updated README live URL + removed stale “hosted deploy deferred” note; updated demo script/timeline to reflect session-scoped tracker (no shared demo rows).
 
 ## Definition of done
 

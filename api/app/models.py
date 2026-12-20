@@ -23,7 +23,7 @@ class RegistryBroker(Base):
     name: Mapped[str] = mapped_column(String(512))
     dba: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
     website: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    website_domain: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, index=True)
+    website_domain: Mapped[Optional[str]] = mapped_column(Text, nullable=True, index=True)
     email: Mapped[Optional[str]] = mapped_column(String(320), nullable=True)
     phone: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     address: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -126,6 +126,7 @@ class RequestRecord(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     lookup_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True, index=True)
+    session_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
     company: Mapped[str] = mapped_column(String(255))
     request_type: Mapped[str] = mapped_column(String(32))
     jurisdiction: Mapped[str] = mapped_column(String(32), default="CA")

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyButton } from "@/components/copy-button";
+import { getSessionId } from "@/lib/session";
 
 interface ClockInfo {
   key: string;
@@ -60,7 +61,10 @@ export function TrackerClient() {
       setError(null);
     }
     try {
-      const res = await fetch("/api/requests", { cache: "no-store" });
+      const res = await fetch("/api/requests", {
+        cache: "no-store",
+        headers: { "X-Session-Id": getSessionId() },
+      });
       if (!res.ok) throw new Error("request failed");
       const data = await res.json();
       setItems(Array.isArray(data.items) ? data.items : []);
@@ -76,7 +80,10 @@ export function TrackerClient() {
     let cancelled = false;
     async function loadInitial() {
       try {
-        const res = await fetch("/api/requests", { cache: "no-store" });
+        const res = await fetch("/api/requests", {
+          cache: "no-store",
+          headers: { "X-Session-Id": getSessionId() },
+        });
         if (!res.ok) throw new Error("request failed");
         const data = await res.json();
         if (!cancelled) {
@@ -107,7 +114,7 @@ export function TrackerClient() {
       const notes = drafts[item.id] ?? item.notes;
       const res = await fetch(`/api/requests/${item.id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Session-Id": getSessionId() },
         body: JSON.stringify({ notes }),
       });
       if (!res.ok) throw new Error("request failed");
@@ -131,7 +138,7 @@ export function TrackerClient() {
     try {
       const res = await fetch(`/api/requests/${item.id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Session-Id": getSessionId() },
         body: JSON.stringify({ status: "replied" }),
       });
       if (!res.ok) throw new Error("request failed");
@@ -153,7 +160,10 @@ export function TrackerClient() {
     setOpenEscalation(item.id);
     if (escalations[item.id]) return;
     try {
-      const res = await fetch(`/api/requests/${item.id}/escalation`, { cache: "no-store" });
+      const res = await fetch(`/api/requests/${item.id}/escalation`, {
+        cache: "no-store",
+        headers: { "X-Session-Id": getSessionId() },
+      });
       if (!res.ok) throw new Error("request failed");
       const data = await res.json();
       setEscalations((prev) => ({ ...prev, [item.id]: data.body }));
