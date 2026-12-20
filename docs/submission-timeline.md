@@ -5,10 +5,10 @@
 **Hard deadline:** 11:59 PM EST / 8:59 PM PST / Mon Dec 21, 04:59 UTC  
 **Submission dashboard:** https://ultra-fast-buildathon.fireworks.ai/dashboard/submit  
 **Application/model category:** https://ultra-fast-buildathon.fireworks.ai/dashboard?view=application  
-**Repo:** https://github.com/rheemb/privacy-rights-autopilot (clean, commit `d02aa4f` or newer)  
-**Servers:** API `:8000` ok, web `:3000` 200
+**Repo:** https://github.com/rheemb/privacy-rights-autopilot (commit `30f06fe` or newer)  
+**Live app:** https://rights-autopilot.vercel.app/ — Vercel frontend + Render API + Supabase Postgres, 625 audited brokers, session-scoped tracker
 
-> **Rule:** required submission items come first. Hosting is optional; if it is not live by **5:50 PM EST**, pause it and finish the required items. Submit as soon as everything is green — don’t wait for 10:59 PM.
+> **Rule:** required submission items come first. The live deployment is already up — skip the hosting blocks below if complete. Submit as soon as everything is green — don’t wait for 10:59 PM.
 
 ---
 
@@ -20,11 +20,10 @@
 - [ ] **Resolve the Nexus model category now:** check the OpenCode sessions used for this project.
   - All project work used open models → keep **Nexus Auto (open only)**.
   - Any closed models used for project work → update to **Open + closed** if the portal allows, or ask in **#nexus** immediately.
-- [ ] Create free accounts with GitHub login: **supabase.com**, **render.com**, **vercel.com** (no card needed for free tiers).
-- [ ] Confirm servers: `http://127.0.0.1:8000/api/health` → ok; `http://localhost:3000` → 200.
+- [ ] Confirm live site: `https://rights-autopilot.vercel.app/api/health` → `{"status":"ok"}`; open the homepage to warm up Render (first request can take 30–60s).
 - [ ] Keep `docs/demo-video-script.md` open.
 
-### 5:10–5:35 PM EST / 2:10–2:35 PM PST — Hosting part 1: Supabase + Render
+### 5:10–5:35 PM EST / 2:10–2:35 PM PST — Hosting part 1: Supabase + Render (already live — skip if complete)
 
 - [ ] **Supabase:** New project → wait for provisioning → SQL Editor → paste `supabase/migrations/0001_init.sql` → Run.
 - [ ] Copy the **Session pooler** connection URI; change `postgresql://` to `postgresql+asyncpg://`. URL-encode special characters in the password.
@@ -32,7 +31,7 @@
 - [ ] Set env vars: `DATABASE_URL` = Supabase URI; `FIREWORKS_API_KEY` = your key; `CORS_ORIGINS` = placeholder or your Vercel URL later.
 - [ ] Deploy on Free. Wait for build; test `https://<render-service>.onrender.com/api/health` → `{"status":"ok"}`.
 
-### 5:35–5:50 PM EST / 2:35–2:50 PM PST — Hosting part 2: Vercel + seed + verify
+### 5:35–5:50 PM EST / 2:35–2:50 PM PST — Hosting part 2: Vercel + seed + verify (already live — skip if complete)
 
 - [ ] **Vercel:** Add New → Project → import `rheemb/privacy-rights-autopilot`.
 - [ ] **Root Directory = `web`** (important); framework Next.js; env `API_URL = https://<render-service>.onrender.com`; Deploy.
@@ -69,7 +68,7 @@
 
 ### 6:30–6:45 PM EST / 3:30–3:45 PM PST — Demo prep
 
-- [ ] Open tabs: `http://localhost:3000`, `/registry`, `/registry/1000`, `/tracker`.
+- [ ] Open tabs: `https://rights-autopilot.vercel.app/`, `/registry`, `/registry/1000`, `/tracker` (local `http://localhost:3000` only as fallback).
 - [ ] `/tracker` starts empty — tracker records are isolated per browser session. During the recording, click **Mark as sent** on the walmart right-to-know card and show the new request with its deadline clocks.
 - [ ] Optional fresh demo: delete the old walmart lookup:
   ```powershell

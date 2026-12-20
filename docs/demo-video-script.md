@@ -4,7 +4,7 @@
 **Where to record:** the buildathon website **Demo** tab (enter project name `Privacy Rights Autopilot` first)  
 **Voice:** your own human voice — **AI-generated narration is disqualified**; you may speak in your native language  
 **Submission:** one take is selected for judging  
-**Live app:** `http://localhost:3000` is acceptable; public hosting is optional  
+**Live app:** https://rights-autopilot.vercel.app/ (use the live site for recording; localhost is only a fallback if Render cold-starts)  
 **Repo:** https://github.com/rheemb/privacy-rights-autopilot
 
 > Read the talking points naturally in your own words. The sample narration below is a guide, not a word-for-word script. Do not read in a robotic/AI voice.
@@ -13,25 +13,17 @@
 
 ## Before you press record
 
-1. Start both local servers:
-   ```powershell
-   cd D:\bUILD\api
-   .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-   ```
-   ```powershell
-   cd D:\bUILD\web
-   npm run start -- -p 3000
-   ```
-2. Check `http://127.0.0.1:8000/api/health` → `{"status":"ok"}` and `http://localhost:3000` loads.
-3. Enter the project name `Privacy Rights Autopilot` in the website’s Demo tab before recording.
-4. **Confirm your Nexus model option first** (see dashboard note below). Say the option you actually used: `Nexus Auto — open-weights-only` or `Nexus Auto — open + closed`.
-5. Open browser tabs in advance:
-   - `http://localhost:3000` (landing page)
-   - `http://localhost:3000/registry`
-   - `http://localhost:3000/registry/1000` (broker detail)
-   - `http://localhost:3000/tracker` (starts empty — tracker records are isolated per browser session; you'll create your own demo request by clicking **Mark as sent** during the recording)
-6. Close notifications/other tabs; browser zoom 110–125%; **never show `api/.env` or your API key**.
-7. Optional: delete the previous `walmart.com` lookup so the demo starts fresh:
+1. **Warm up the live site:** open `https://rights-autopilot.vercel.app/` and `https://rights-autopilot.vercel.app/api/health` → `{"status":"ok"}`. Render free may take 30–60s on the first request, so open the lookup page once before recording.
+   - **Fallback only if live is unavailable:** start local servers (`cd D:\bUILD\api; .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000` and `cd D:\bUILD\web; npm run start -- -p 3000`) and use `http://localhost:3000`.
+2. Enter the project name `Privacy Rights Autopilot` in the website’s Demo tab before recording.
+3. **Confirm your Nexus model option first** (see dashboard note below). Say the option you actually used: `Nexus Auto — open-weights-only` or `Nexus Auto — open + closed`.
+4. Open browser tabs in advance:
+   - `https://rights-autopilot.vercel.app/` (landing page)
+   - `https://rights-autopilot.vercel.app/registry`
+   - `https://rights-autopilot.vercel.app/registry/1000` (broker detail)
+   - `https://rights-autopilot.vercel.app/tracker` (starts empty — tracker records are isolated per browser session; you'll create your own demo request by clicking **Mark as sent** during the recording)
+5. Close notifications/other tabs; browser zoom 110–125%; **never show `api/.env` or your API key**.
+6. Optional (local fallback only): delete the previous `walmart.com` lookup so the demo starts fresh:
    ```powershell
    cd D:\bUILD\api
    .\.venv\Scripts\python.exe -c "import sqlite3; c=sqlite3.connect('privacy_route.db'); c.execute('delete from lookups where domain=?', ('walmart.com',)); c.commit()"
@@ -41,7 +33,7 @@
 
 ## 0:00–0:25 — Homepage: who it’s for and the problem
 
-**On screen:** Open `http://localhost:3000`. Slowly scroll from the hero headline to the lookup form.
+**On screen:** Open `https://rights-autopilot.vercel.app/`. Slowly scroll from the hero headline to the lookup form.
 
 **Talking points / sample narration:**
 > Hi, I’m [your name], and this is Privacy Rights Autopilot, my Indie-track project. Consumers have privacy rights under CCPA and GDPR, but exercising them is hard: the privacy contact is buried, the policy is vague, and after you send a request, nobody tracks the deadline. That’s the problem I’m solving.
@@ -79,8 +71,8 @@
 **On screen and actions:**
 1. Open `/registry`. Show the stat cards: **625 Registered brokers**, **166 Rights link is homepage**, **46 High self-reported denial**, **8 Slow self-reported response**, and “625 live-checked”.
 2. Filter by **High self-reported denial** (or **Broken rights link**) to show the table update.
-3. Open `http://localhost:3000/registry/1000` (01Advertising Inc.) and show **Publishing health 100/100**, the subscores, self-reported metrics, and live-check evidence.
-4. Briefly open `http://localhost:3000/lookup/example.com?requests=know,optout` and show both requests as **Could not verify** with the official privacy page only — no invented draft.
+3. Open `https://rights-autopilot.vercel.app/registry/1000` (01Advertising Inc.) and show **Publishing health 100/100**, the subscores, self-reported metrics, and live-check evidence.
+4. Briefly open `https://rights-autopilot.vercel.app/lookup/example.com?requests=know,optout` and show both requests as **Could not verify** with the official privacy page only — no invented draft.
 
 **Talking points / sample narration:**
 > This is the California Data Broker Publishing Index. It pulls all 625 brokers from the official CPPA registry and live-checks their published websites and rights links. We found 166 rights links that just point to the homepage and 223 non-200 responses. Each broker gets a transparent publishing-health score and self-reported response metrics. Here’s one broker’s detail page with the health breakdown and live-check evidence. And when the app can’t verify a route — for example example.com — it doesn’t guess or invent a draft. It shows the official privacy page and says it could not verify a route.
