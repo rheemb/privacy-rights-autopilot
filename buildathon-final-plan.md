@@ -8,7 +8,7 @@
 
 **Track:** Indie · **Team:** solo · **Deadline:** Sun, Dec 20, 8:59 PM Pacific / 11:59 PM Eastern / Mon, Dec 21, 04:59 UTC (submissions open Dec 18).
 
-This plan restores the docx's autopilot scope (find + file + track + enforce + prove) and adds the registry publishing index, while keeping the safety decisions: no auto-submit, no server-side identifiers, honest failure, factual evidence.
+This plan restores the docx's autopilot scope (find + file + track + enforce + prove) and adds the registry publishing index, while keeping the safety decisions: no auto-submit, request-draft details stay in the browser, tracker records are scoped to an anonymous browser session, honest failure, factual evidence.
 
 ## 2. Track and constraints
 
@@ -62,7 +62,7 @@ This plan restores the docx's autopilot scope (find + file + track + enforce + p
 
 ### Won't
 
-Auto-submit; bulk deletion; server-side identifiers; automated breach matching at scale; compliance verdicts; server-side selling inferences; scraping others' personal data; vulnerability scanning/exploitation; wrongdoing/vulnerability claims.
+Auto-submit; bulk deletion; server-side request-draft identifiers (tracker stores only anonymous session-scoped metadata/notes); automated breach matching at scale; compliance verdicts; server-side selling inferences; scraping others' personal data; vulnerability scanning/exploitation; wrongdoing/vulnerability claims.
 
 ## 5. UI/UX design (locked)
 
@@ -355,7 +355,7 @@ Recorded in the buildathon website **Demo** tab (enter project name first; 5-min
 
 ## 19. Guardrails
 
-- No server-side identifiers; no auto-submit; no bulk deletion; no automated breach matching; no compliance verdicts; no server-side selling inferences; no scraping others' personal data; no vulnerability scanning/exploitation; no wrongdoing claims.
+- No server-side request-draft identifiers; tracker records are session-scoped anonymous metadata; no auto-submit; no bulk deletion; no automated breach matching; no compliance verdicts; no server-side selling inferences; no scraping others' personal data; no vulnerability scanning/exploitation; no wrongdoing claims.
 - Respect robots.txt, terms, rate limits; identified user-agent; cache; public pages only.
 - Label self-reported data; provide methodology, timestamps, correction path.
 - "General information, not legal advice."
@@ -367,7 +367,7 @@ Recorded in the buildathon website **Demo** tab (enter project name first; 5-min
 - California-first; GDPR template support.
 - Fallback caps as proposed.
 - Demo domains validated before recording (Adobe, Walmart, NYT, Zebra, one registry broker, one no-route small company).
-- No server-side PII; reply notes only; local vault optional.
+- No server-side request-draft PII; tracker notes only; local vault optional.
 - Privacy Choice Check stays Stretch, factual indicators only.
 
 ## 21. Deadline verdict

@@ -58,4 +58,4 @@ Health check: `GET /api/health` (or `/health`).
 
 - `api/.env` is gitignored and must never be committed.
 - Do not put `FIREWORKS_API_KEY` in frontend environment variables.
-- The app never stores identifying details; the PDF and tracker notes are user-entered.
+- Request-draft details stay in your browser; tracker records (company, request type, dates, optional notes) are stored server-side and scoped to an anonymous browser session. The PDF and tracker notes are user-entered.

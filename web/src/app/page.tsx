@@ -54,7 +54,7 @@ export default function Home() {
             </div>
             <div className="mt-6 flex items-center gap-2 text-sm text-slate-500">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              No server-side identifiers. No auto-submit. Factual evidence, not legal verdicts.
+              Draft details stay in your browser. Tracker records are scoped to an anonymous session. No auto-submit.
             </div>
           </div>
           <LookupForm />

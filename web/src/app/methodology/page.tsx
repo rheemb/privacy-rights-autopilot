@@ -136,7 +136,11 @@ export default function MethodologyPage() {
             <CardTitle className="text-base">What this tool does not do</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm leading-6 text-slate-600">
-            <p>It does not submit requests for you, store identifying details on the server, or bulk-delete data.</p>
+            <p>
+              It does not submit requests for you, store request-draft identifying details on the server, or bulk-delete
+              data. Tracker records (company, request type, dates, and optional notes) are stored server-side and scoped
+              to an anonymous browser session.
+            </p>
             <p>It does not perform automated breach matching, vulnerability scanning, or exploitation.</p>
             <p>It does not claim a company is non-compliant or doing something illegal. It reports observable facts and quotes.</p>
             <p>
