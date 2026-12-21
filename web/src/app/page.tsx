@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Clock, FileText, Search, ShieldCheck } from "lucide-react";
 import { LookupForm } from "@/components/lookup-form";
@@ -57,7 +58,37 @@ export default function Home() {
               Draft details stay in your browser. Tracker records are scoped to an anonymous session. No auto-submit.
             </div>
           </div>
-          <LookupForm />
+          <div className="space-y-3">
+            <LookupForm />
+            <aside
+              aria-labelledby="privacy-route-context"
+              className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:gap-4 sm:p-4"
+            >
+              <Image
+                src="/privacy-opt-out-illustration.webp"
+                alt=""
+                width={720}
+                height={480}
+                sizes="(min-width: 640px) 112px, 80px"
+                className="aspect-[3/2] w-20 shrink-0 rounded-lg object-cover sm:w-28"
+              />
+              <div>
+                <h2 id="privacy-route-context" className="text-sm font-semibold text-slate-900">
+                  Why finding the right channel matters
+                </h2>
+                <p className="mt-1 text-sm leading-5 text-slate-600">
+                  In 2026, California reached a $1.8 million settlement with Lyft over allegations that riders could
+                  not opt out of data sales in the app.
+                </p>
+                <a
+                  href="https://oag.ca.gov/news/press-releases/privacy-rights-can%E2%80%99t-be-left-rearview-attorney-general-bonta-secures-18-million"
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:underline"
+                >
+                  California Attorney General announcement <ArrowRight aria-hidden="true" className="h-3 w-3" />
+                </a>
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
 
