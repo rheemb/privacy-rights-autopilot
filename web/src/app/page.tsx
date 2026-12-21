@@ -133,8 +133,8 @@ export default function Home() {
             </p>
           </div>
           <Image
-            src="/ai-privacy-illustration.webp"
-            alt="Illustration of a person reviewing a document as digital traces flow from their phone"
+            src="/ai-privacy-officer.webp"
+            alt="A robot in a blazer reviews a document as streams of data flow out of an open laptop"
             width={960}
             height={640}
             sizes="(min-width: 1024px) 480px, (min-width: 768px) 45vw, 92vw"
