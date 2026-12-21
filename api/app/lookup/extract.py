@@ -21,7 +21,10 @@ REQUEST_TERMS: dict[str, list[str]] = {
         "dsar",
         "what personal information",
         "know what personal information",
-        "right to request",
+        "right to request access",
+        "right to request a copy",
+        "right to request information",
+        "right to request the following",
     ],
     "delete": [
         "request to delete",

@@ -127,10 +127,26 @@ export default function Home() {
               Your rights matter more in the age of AI and always-on agents
             </h2>
             <p className="mt-3 leading-7 text-slate-600">
-              As more tools collect and share personal data, it can be harder to see who has it and where to send a
-              privacy request. We help you find the published channel, see the evidence, and track the deadline once
-              you send your request.
+              AI assistants, automated agents, and data brokers can collect, infer, and share more about us than ever —
+              often before we notice. Privacy laws like CCPA/CPRA and GDPR give you real rights over that data, but
+              exercising them still starts with finding the right form, email, or toggle buried on a company&apos;s site.
             </p>
+            <p className="mt-3 leading-7 text-slate-600">
+              Privacy Rights Autopilot finds that published channel, shows the exact source and wording, drafts your
+              request, and tracks the legal deadline once you send it — so a busy week does not cost you your rights.
+            </p>
+            <ul className="mt-4 space-y-2 text-sm leading-6 text-slate-700">
+              {[
+                "Verified routes with quotes and checked dates — or an honest “could not verify”",
+                "Copy-ready CCPA and GDPR letters you submit through the official channel",
+                "Deadline tracking, escalation drafts, and a PDF evidence trail",
+              ].map((item) => (
+                <li key={item} className="flex gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
           <Image
             src="/why-now-ai-privacy-officer.svg"

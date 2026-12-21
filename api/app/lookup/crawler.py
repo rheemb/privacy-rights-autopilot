@@ -392,6 +392,34 @@ async def fetch_sitemap_candidates(client: httpx.AsyncClient, base: str, semapho
     return candidates[:6], f"{len(locs)} URLs, {len(candidates)} privacy matches"
 
 
+SECOND_HOP_LIMIT = 4
+SECOND_HOP_MIN_SCORE = 4
+
+
+def second_hop_candidates(pages: list[Page], seen: set[str], *, limit: int = SECOND_HOP_LIMIT) -> list[str]:
+    """Pick high-signal privacy links from already-fetched pages.
+
+    Many sites bury their actual notices and choices pages one level below a
+    "Privacy & Other Policies" hub. Follow those links (bounded, no PDFs)
+    without crawling the whole site. Mutates ``seen`` to avoid re-fetching.
+    """
+    urls: list[str] = []
+    for page in pages[1:]:
+        for link in page.links:
+            if link.score < SECOND_HOP_MIN_SCORE:
+                continue
+            key = link.url.rstrip("/")
+            if key in seen:
+                continue
+            if link.url.lower().split("?")[0].endswith(".pdf"):
+                continue
+            seen.add(key)
+            urls.append(link.url)
+            if len(urls) >= limit:
+                return urls
+    return urls
+
+
 async def discover_pages(client: httpx.AsyncClient, domain: str, *, max_pages: int = 6, concurrency: int = 7) -> dict[str, Any]:
     base = base_url_for(domain)
     base_host = host_key(base)
@@ -452,6 +480,20 @@ async def discover_pages(client: httpx.AsyncClient, domain: str, *, max_pages: i
         if not page.text:
             continue
         pages.append(page)
+
+    # Second hop: follow privacy notices and choices pages linked from the
+    # pages we already fetched (for example, a "Privacy & Other Policies" hub).
+    second_hop_urls = second_hop_candidates(pages, seen)
+    if second_hop_urls:
+        more = await asyncio.gather(*[fetch_page(client, url, semaphore) for url in second_hop_urls])
+        for page in more:
+            if page.error and page.status is None:
+                continue
+            if page.status is not None and page.status >= 400:
+                continue
+            if not page.text:
+                continue
+            pages.append(page)
 
     return {
         "home": home,

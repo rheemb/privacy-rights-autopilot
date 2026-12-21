@@ -1,5 +1,5 @@
-from app.lookup.crawler import Link, Page
-from app.lookup.extract import apply_conflicts, extract_requests, find_sentence, merge_saved_requests
+from app.lookup.crawler import Link, Page, second_hop_candidates
+from app.lookup.extract import REQUEST_TERMS, apply_conflicts, extract_requests, find_sentence, merge_saved_requests
 from app.lookup.letters import build_letter
 from app.lookup.llm import merge_llm_candidates
 
@@ -190,3 +190,38 @@ def test_llm_candidates_must_quote_source_verbatim():
     assert merged_good[0]["status"] == "verified"
     assert merged_good[0]["routeValue"] == "privacy@acme.com"
     assert merged_good[0]["llmAssisted"] is True
+
+
+def test_second_hop_follows_hub_links_but_skips_seen_low_score_and_pdfs():
+    home = Page(url="https://acme.com", final_url="https://acme.com", status=200, content_type="text/html")
+    hub = Page(
+        url="https://acme.com/privacy-hub",
+        final_url="https://acme.com/privacy-hub",
+        status=200,
+        content_type="text/html",
+        links=[
+            Link(url="https://acme.com/privacy-hub/choices", text="Your Privacy Choices", score=13),
+            Link(url="https://acme.com/privacy-hub/notice", text="Privacy Notice", score=7),
+            Link(url="https://acme.com/privacy-hub/form.pdf", text="Privacy Request Form PDF", score=7),
+            Link(url="https://acme.com/privacy-hub/legal", text="Legal", score=3),
+            Link(url="https://acme.com/privacy-hub/seen", text="Privacy Policy", score=7),
+        ],
+    )
+    seen = {"https://acme.com/privacy-hub/seen"}
+    picked = second_hop_candidates([home, hub], seen, limit=4)
+    assert picked == ["https://acme.com/privacy-hub/choices", "https://acme.com/privacy-hub/notice"]
+    assert "https://acme.com/privacy-hub/choices" in seen
+    # The homepage is not used as a second-hop source.
+    assert second_hop_candidates([hub], set(), limit=4) == []
+
+
+def test_right_to_request_deletion_is_not_evidence_for_right_to_know():
+    text = (
+        "Right to Request Deletion: you may request that we delete any Personal Information about you. "
+        "Right to Request Correction: you may request that we correct inaccurate Personal Information. "
+        "Right to Know: you may request that we provide the information we collected about you. "
+        "Contact privacy@acme.com."
+    )
+    quote = find_sentence(text, REQUEST_TERMS["know"])
+    assert quote is not None
+    assert quote.startswith("Right to Know:")
