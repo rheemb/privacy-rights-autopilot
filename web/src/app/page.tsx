@@ -133,10 +133,11 @@ export default function Home() {
             </p>
           </div>
           <Image
-            src="/ai-privacy-officer.webp"
-            alt="A robot in a blazer reviews a document as streams of data flow out of an open laptop"
+            src="/why-now-ai-privacy-officer.svg"
+            alt="A gender-neutral AI privacy officer reviews a document as streams of data flow out of an open laptop"
             width={960}
             height={640}
+            unoptimized
             sizes="(min-width: 1024px) 480px, (min-width: 768px) 45vw, 92vw"
             className="h-auto w-full max-w-[30rem] rounded-2xl md:justify-self-end"
           />
