@@ -1,5 +1,7 @@
 # Privacy Rights Autopilot
 
+Built for the **Fireworks Ultra-fast Buildathon** (Indie track, Dec 2026).
+
 [Live app](https://ca-privacy-rights.vercel.app/) · [California Data Broker Index](https://ca-privacy-rights.vercel.app/registry)
 
 Most companies publish a privacy request channel somewhere — a buried email, a form, a "Your Privacy Choices" toggle. Privacy Rights Autopilot finds it, shows the exact source and wording, and helps you follow through.
