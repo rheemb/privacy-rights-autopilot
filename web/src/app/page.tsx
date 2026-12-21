@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Bot, CheckCircle2, Clock, FileSearch, FileText, Scale, Search, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock, FileText, Search, ShieldCheck } from "lucide-react";
 import { LookupForm } from "@/components/lookup-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -120,53 +120,26 @@ export default function Home() {
       </section>
 
       <section className="border-y border-slate-200 bg-slate-50">
-        <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-7 px-4 py-14 sm:px-6 md:grid-cols-2 md:gap-10 lg:px-8">
+          <div className="max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Why this matters now</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
               Your rights matter more in the age of AI and always-on agents
             </h2>
             <p className="mt-3 leading-7 text-slate-600">
-              AI assistants, automated agents, and data brokers can collect, infer, and share more about us than ever —
-              often while we are too busy to chase a buried privacy link. Rights only help when you can find the route,
-              send the request, and track the deadline.
+              As more tools collect and share personal data, it can be harder to see who has it and where to send a
+              privacy request. We help you find the published channel, see the evidence, and track the deadline once
+              you send your request.
             </p>
           </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {[
-              {
-                icon: Bot,
-                title: "More systems touch your data",
-                text: "AI tools and automated agents can read, summarize, and act on personal data at scale. The more places your data lands, the harder it is to see who has it.",
-              },
-              {
-                icon: Scale,
-                title: "Rights are real, but routes are buried",
-                text: "CCPA/CPRA and GDPR give you the right to know, delete, correct, and opt out. Exercising them still starts with finding the right form, email, or toggle.",
-              },
-              {
-                icon: FileSearch,
-                title: "Evidence and deadlines matter",
-                text: "We quote the source, show the date checked, and track the legal clock after you send — so a busy week does not cost you your request.",
-              },
-            ].map((item) => (
-              <Card key={item.title}>
-                <CardHeader className="pb-2">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                    <item.icon className="h-4 w-4" />
-                  </span>
-                  <CardTitle className="mt-3 text-base">{item.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm leading-6 text-slate-600">{item.text}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-          <p className="mt-6 text-xs leading-5 text-slate-500">
-            For consumers: one place to find the route, draft the request, and follow through. For researchers and
-            teams: a factual index of what registered California data brokers publish — not a legal compliance verdict.
-          </p>
+          <Image
+            src="/ai-privacy-illustration.webp"
+            alt="Illustration of a person reviewing a document as digital traces flow from their phone"
+            width={960}
+            height={640}
+            sizes="(min-width: 1024px) 480px, (min-width: 768px) 45vw, 92vw"
+            className="h-auto w-full max-w-[30rem] rounded-2xl md:justify-self-end"
+          />
         </div>
       </section>
 
