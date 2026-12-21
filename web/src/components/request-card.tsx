@@ -182,9 +182,9 @@ export function RequestCard({
             <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                <p className="font-medium">No verified route for this request.</p>
+                <p className="font-medium">We couldn&apos;t verify a request channel from the pages we checked.</p>
                 <p className="mt-1 text-amber-800">
-                  We could not confirm a published channel that explicitly supports this request. No draft is shown.
+                  No draft is shown. If an official privacy page was found, you can use it as a starting point.
                 </p>
               </div>
             </div>

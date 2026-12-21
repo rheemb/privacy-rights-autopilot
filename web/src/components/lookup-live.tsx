@@ -302,9 +302,10 @@ export function LookupLive({ domain, requests, jurisdiction }: LookupLiveProps) 
       {loading ? (
         <section className="mt-8">
           <h2 className="text-lg font-semibold tracking-tight text-slate-900">Request routes</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Agents are collecting evidence. Results appear as soon as the pipeline finishes.
-          </p>
+          <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-900">
+            Checking published privacy pages for a request channel. If we can verify one, you&apos;ll see the source and
+            the exact wording.
+          </div>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             {[1, 2].map((item) => (
               <div key={item} className="h-56 animate-pulse rounded-xl border border-slate-200 bg-white" />

@@ -99,6 +99,28 @@ export function LookupForm() {
               <option value="CA">California (CCPA/CPRA)</option>
               <option value="EU">European Union (GDPR)</option>
             </Select>
+            <p className="mt-1.5 text-xs text-slate-500">
+              Official guidance:{" "}
+              {jurisdiction === "EU" ? (
+                <a
+                  href="https://www.edpb.europa.eu/sme/be-compliant/respect-individuals-rights_en"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-blue-700 hover:underline"
+                >
+                  European Data Protection Board — individual rights
+                </a>
+              ) : (
+                <a
+                  href="https://cppa.ca.gov/faq"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-blue-700 hover:underline"
+                >
+                  California Privacy Protection Agency — consumer FAQ
+                </a>
+              )}
+            </p>
           </div>
 
           <Button type="submit" size="lg" className="w-full">
