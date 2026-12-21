@@ -1,14 +1,14 @@
 # Deployment Guide
 
-The app is a Next.js frontend (`web/`) and a FastAPI backend (`api/`). For the buildathon demo, both run locally. This guide prepares a public deployment when credentials/accounts are available.
+The app is a Next.js frontend (`web/`) and a FastAPI backend (`api/`). The live deployment runs on Vercel (frontend) + Render (API) + Supabase Postgres; this guide covers reproducing that setup.
 
 ## 1. Database (recommended: Supabase Postgres)
 
 Local development uses SQLite (`api/privacy_route.db`). Hosted platforms have ephemeral filesystems, so use a Postgres/Supabase database for deployment.
 
 1. Create a Supabase project.
-2. In the Supabase SQL editor, run `supabase/migrations/0001_init.sql`.
-3. Set the API's `DATABASE_URL` to the Postgres connection string using `postgresql+asyncpg://...` (install `asyncpg` if using Postgres; add it to `requirements.txt` for deployment).
+2. In the Supabase SQL editor, run `supabase/migrations/0001_init.sql` and `supabase/migrations/0002_widen_registry_website_domain.sql`.
+3. Set the API's `DATABASE_URL` to the Postgres connection string using `postgresql+asyncpg://...` (`asyncpg` is already in `requirements.txt`).
 
 > If you deploy with SQLite, the database resets on restart and you must rerun ingest + audit after each deploy.
 
